@@ -153,11 +153,12 @@ function initials(name){return String(name||"?").split(" ").filter(Boolean).slic
 function normalizeFamilyPeople(source){
   const people=source.map(person=>({...person}));
   people.forEach(p=>{
-    const n=String(p.name||"").trim().toLocaleLowerCase("es");
+    const originalName=String(p.name||"").trim().toLocaleLowerCase("es");
+    const n=originalName;
     if(n==="alvaro") p.name="Álvaro";
     if(n==="marta c." || (n==="marta" && p.birthday==="2000-08-15")) p.name="Marta Comellas";
     if(n==="marta g." || (n==="marta" && p.birthday==="2000-02-23")) p.name="Marta Gago";
-    if(n==="marta m." || n==="marta moreton" || (n==="marta" && /^\d{4}-06-04$/.test(String(p.birthday||"")))) p.name="Marta Moreton";
+    if(n==="marta m." || (n==="marta" && p.birthday==="2000-06-04")) p.name="Marta Moreton";
     if(n==="laura r." || (n==="laura" && p.birthday==="2000-04-24")) p.name="Laura Rosinach";
     if(n==="laura s." || (n==="laura" && p.birthday==="2000-09-19")) p.name="Laura Somacarrera";
     if(n==="daniel j.") p.name="Daniel";
@@ -165,7 +166,17 @@ function normalizeFamilyPeople(source){
     if(n==="pablo") p.saint="29/06";
     if(n==="lali") p.saint="10/12";
     if((n==="modesto" || n==="pilar") && p.saint) p.saint="";
-    if(n==="marta m." || n==="marta moreton" || (n==="marta" && /^\d{4}-06-04$/.test(String(p.birthday||"")))) p.birthday="2000-06-02";
+    // Marta Moreton: el nombre puede llegar como "Marta M." desde Firestore.
+    // La fecha se fuerza después de normalizar el nombre para que Agenda y Calendario
+    // utilicen el mismo dato, sin depender del orden de las condiciones anteriores.
+    if(
+      String(p.name||"").trim().toLocaleLowerCase("es")==="marta moreton" ||
+      originalName==="marta m." ||
+      (originalName==="marta" && /^\d{4}-06-04$/.test(String(p.birthday||"")))
+    ){
+      p.name="Marta Moreton";
+      p.birthday="2000-06-02";
+    }
     if(n==="sofía" || n==="sofia") { p.name="Sofía"; p.birthday="2000-03-21"; p.saint="30/09"; p.calendarOnly=true; }
     if(n==="eduardo" && p.birthday==="2000-08-28") p.name="Eduardo padre";
     if(n==="eduardo" && p.birthday==="2000-01-10") p.name="Eduardo hijo";
