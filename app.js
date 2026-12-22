@@ -162,7 +162,10 @@ function normalizeFamilyPeople(source){
     if(n==="laura s." || (n==="laura" && p.birthday==="2000-09-19")) p.name="Laura Somacarrera";
     if(n==="daniel j.") p.name="Daniel";
     if(n==="alfredo") p.saint="12/01";
-    if(n==="pablo") p.saint="04/10";
+    if(n==="pablo") p.saint="29/06";
+    if(n==="lali") p.saint="10/12";
+    if((n==="modesto" || n==="pilar") && p.saint) p.saint="";
+    if((n==="marta moreton") || (n==="marta" && p.birthday==="2000-06-04")) p.birthday="2000-06-02";
     if(n==="sofía" || n==="sofia") { p.name="Sofía"; p.birthday="2000-03-21"; p.saint="30/09"; p.calendarOnly=true; }
     if(n==="eduardo" && p.birthday==="2000-08-28") p.name="Eduardo padre";
     if(n==="eduardo" && p.birthday==="2000-01-10") p.name="Eduardo hijo";
@@ -236,7 +239,6 @@ function eventsFor(y,m,d){
       for(let i=out.length-1;i>=0;i--) if(out[i].type==="saint"&&/^(Paco|Frank|Fran|Francisco)/i.test(out[i].title)) out.splice(i,1);
       out.push({type:"saint",title:"Los Franciscos"});
     }
-    if(!out.some(e=>e.type==="saint"&&e.title==="Pablo")) out.push({type:"saint",title:"Pablo"});
   }
   out.push(...memorialEvents(y,m,d));
   data.reminders.forEach(r=>{
@@ -285,7 +287,7 @@ function renderMonthEvents(){
   }
   if(m===10){
     for(let i=items.length-1;i>=0;i--) if(items[i].day===4&&items[i].icon==="saint") items.splice(i,1);
-    items.push({day:4,icon:"😇",title:"Los Franciscos",detail:"Santo"},{day:4,icon:"😇",title:"Pablo",detail:"Santo"});
+    items.push({day:4,icon:"😇",title:"Los Franciscos",detail:"Santo"});
   }
   if(m===11) items.push({day:3,icon:"🕯️",title:"Illa",detail:"En recuerdo"});
   if(m===3) items.push({day:7,icon:"🕯️",title:"Papamó",detail:"En recuerdo"});
