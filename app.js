@@ -142,7 +142,7 @@ window.CELAM_LOAD_FAMILY_DATA=function(remoteData){
   if(!remoteData || !Array.isArray(remoteData.people)) throw new Error("Los datos familiares de Firestore no tienen el formato esperado.");
   data.year=Number(remoteData.year)||2026;
   data.theme=String(remoteData.theme||"Nuestro año juntos");
-  data.people=remoteData.people.map(person=>Object.freeze({...person}));
+  data.people=normalizeFamilyPeople(remoteData.people).map(person=>Object.freeze({...person}));
   viewDate=new Date(data.year,new Date().getMonth(),1);
   render();
 };
@@ -150,6 +150,39 @@ window.CELAM_LOAD_FAMILY_DATA=function(remoteData){
 let viewDate=new Date(data.year,new Date().getMonth(),1);
 function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
 function initials(name){return String(name||"?").split(" ").filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase()}
+function normalizeFamilyPeople(source){
+  const people=source.map(person=>({...person}));
+  people.forEach(p=>{
+    const n=String(p.name||"").trim().toLocaleLowerCase("es");
+    if(n==="alvaro") p.name="Álvaro";
+    if(n==="marta c." || (n==="marta" && p.birthday==="2000-08-15")) p.name="Marta Comellas";
+    if(n==="marta g." || (n==="marta" && p.birthday==="2000-02-23")) p.name="Marta Gago";
+    if(n==="marta m." || (n==="marta" && p.birthday==="2000-06-04")) p.name="Marta Moreton";
+    if(n==="laura r." || (n==="laura" && p.birthday==="2000-04-24")) p.name="Laura Rosinach";
+    if(n==="laura s." || (n==="laura" && p.birthday==="2000-09-19")) p.name="Laura Somacarrera";
+    if(n==="daniel j.") p.name="Daniel";
+    if(n==="alfredo") p.saint="12/01";
+    if(n==="pablo") p.saint="04/10";
+    if(n==="sofía" || n==="sofia") { p.name="Sofía"; p.birthday="2000-03-21"; p.saint="30/09"; p.calendarOnly=true; }
+    if(n==="eduardo" && p.birthday==="2000-08-28") p.name="Eduardo padre";
+    if(n==="eduardo" && p.birthday==="2000-01-10") p.name="Eduardo hijo";
+    if(n==="guillermo" && p.birthday==="2000-02-16") p.name="Guillermo padre";
+    if(n==="guillermo" && p.birthday==="2000-03-14") p.name="Guillermo hijo";
+    if(n==="pilar" && p.birthday==="2000-12-28") p.birthday="";
+    if(n==="modesto" && p.birthday==="2000-02-02") p.birthday="";
+  });
+  if(!people.some(p=>String(p.name||"").toLocaleLowerCase("es")==="sofía")){
+    people.push({name:"Sofía",birthday:"2000-03-21",saint:"30/09",calendarOnly:true});
+  }
+  return people;
+}
+function personDisplayName(p){ return String(p?.name||"").trim(); }
+function memorialEvents(y,m,d){
+  const events=[];
+  if(m===11&&d===3) events.push({type:"memorial",title:"Illa",icon:"🕯️"});
+  if(m===3&&d===7) events.push({type:"memorial",title:"Papamó",icon:"🕯️"});
+  return events;
+}
 function saintDate(v){
   const m=String(v||"").trim().match(/^(\d{1,2})[\/-](\d{1,2})$/);
   return m?{day:Number(m[1]),month:Number(m[2])}:null;
@@ -185,10 +218,27 @@ function eventsFor(y,m,d){
   const out=[];
   data.people.forEach(p=>{
     const b=birthdayDate(p,y);
-    if(b&&b.getMonth()+1===m&&b.getDate()===d)out.push({type:"birthday",title:"🎂 "+p.name});
+    if(b&&b.getMonth()+1===m&&b.getDate()===d)out.push({type:"birthday",title:"🎂 "+personDisplayName(p)});
     const s=saintDateFor(p,y);
-    if(s&&s.getMonth()+1===m&&s.getDate()===d)out.push({type:"saint",title:p.name});
+    if(s&&s.getMonth()+1===m&&s.getDate()===d)out.push({type:"saint",title:personDisplayName(p)});
   });
+  // Agrupaciones familiares para que las felicitaciones no se confundan.
+  if(m===7&&d===29){
+    const martas=out.filter(e=>e.type==="saint"&&/^Marta /.test(e.title));
+    if(martas.length){
+      for(let i=out.length-1;i>=0;i--) if(out[i].type==="saint"&&(/^Marta /.test(out[i].title)||out[i].title==="Beatriz")) out.splice(i,1);
+      out.push({type:"saint",title:"Las Martas"},{type:"saint",title:"Beatriz"});
+    }
+  }
+  if(m===10&&d===4){
+    const franciscos=out.filter(e=>e.type==="saint"&&/^(Paco|Frank|Fran|Francisco)/i.test(e.title));
+    if(franciscos.length){
+      for(let i=out.length-1;i>=0;i--) if(out[i].type==="saint"&&/^(Paco|Frank|Fran|Francisco)/i.test(out[i].title)) out.splice(i,1);
+      out.push({type:"saint",title:"Los Franciscos"});
+    }
+    if(!out.some(e=>e.type==="saint"&&e.title==="Pablo")) out.push({type:"saint",title:"Pablo"});
+  }
+  out.push(...memorialEvents(y,m,d));
   data.reminders.forEach(r=>{
     if(r.date===dateKey(y,m,d)&&!r.done)out.push({type:"reminder",title:"🔔 "+r.title});
   });
@@ -197,11 +247,11 @@ function eventsFor(y,m,d){
 
 function renderTodayCelebrations(){
   const now=new Date(),items=eventsFor(now.getFullYear(),now.getMonth()+1,now.getDate())
-    .filter(e=>e.type==="birthday"||e.type==="saint");
+    .filter(e=>e.type==="birthday"||e.type==="saint"||e.type==="memorial");
   const list=$("#todayCelebrationsList");
   if(!list)return;
   $("#todayCelebrationsTitle").textContent="Hoy celebramos...";
-  list.innerHTML=items.length?items.map(e=>`<article class="today-celebration-item ${e.type}"><span class="today-celebration-icon" aria-hidden="true">${e.type==="birthday"?"🎂":"😇"}</span><div><strong>${esc(e.title.replace(/^🎂 /,""))}</strong><span>${e.type==="birthday"?"Cumpleaños":""}</span></div></article>`).join(""):`<p class="today-celebrations-empty">${esc(dailyCelebrationPhrase(now))}</p>`;
+  list.innerHTML=items.length?items.map(e=>`<article class="today-celebration-item ${e.type}"><span class="today-celebration-icon" aria-hidden="true">${e.type==="birthday"?"🎂":e.type==="memorial"?"🕯️":"😇"}</span><div><strong>${esc(e.title.replace(/^🎂 /,""))}</strong><span>${e.type==="birthday"?"Cumpleaños":e.type==="memorial"?"En recuerdo":""}</span></div></article>`).join(""):`<p class="today-celebrations-empty">${esc(dailyCelebrationPhrase(now))}</p>`;
 }
 
 function renderCalendar(){
@@ -216,7 +266,7 @@ function renderCalendar(){
     if(cy===now.getFullYear()&&cm===now.getMonth()&&dn===now.getDate())cell.classList.add("today");
     cell.innerHTML=`<div class="day-number">${dn}</div><div class="day-events"></div>`;
     const wrap=cell.querySelector(".day-events"),events=eventsFor(cy,cm+1,dn);
-    events.slice(0,3).forEach(e=>{const p=document.createElement("div");p.className=`event-pill ${e.type}`;if(e.type==="saint")p.innerHTML=`😇 ${esc(e.title)}`;else p.textContent=e.title;wrap.appendChild(p)});
+    events.slice(0,3).forEach(e=>{const p=document.createElement("div");p.className=`event-pill ${e.type}`;if(e.type==="saint")p.innerHTML=`😇 ${esc(e.title)}`;else if(e.type==="memorial")p.textContent=`🕯️ ${e.title}`;else p.textContent=e.title;wrap.appendChild(p)});
     if(events.length>3){const p=document.createElement("div");p.className="event-pill more";p.textContent=`+${events.length-3} más`;wrap.appendChild(p)}
     grid.appendChild(cell);
   }
@@ -225,10 +275,20 @@ function renderMonthEvents(){
   const m=viewDate.getMonth()+1,y=viewDate.getFullYear(),items=[];
   data.people.forEach(p=>{
     const d=birthdayDate(p,y);
-    if(d&&d.getMonth()+1===m)items.push({day:d.getDate(),icon:"🎂",title:p.name,detail:`Cumpleaños`});
+    if(d&&d.getMonth()+1===m)items.push({day:d.getDate(),icon:"🎂",title:personDisplayName(p),detail:`Cumpleaños`});
     const s=saintDateFor(p,y);
-    if(s&&s.getMonth()+1===m)items.push({day:s.getDate(),icon:"saint",title:p.name,detail:`${s.getDate()} de ${MONTHS[m-1].toLowerCase()}`});
+    if(s&&s.getMonth()+1===m)items.push({day:s.getDate(),icon:"saint",title:personDisplayName(p),detail:`${s.getDate()} de ${MONTHS[m-1].toLowerCase()}`});
   });
+  if(m===7){
+    for(let i=items.length-1;i>=0;i--) if(items[i].day===29&&items[i].icon==="saint") items.splice(i,1);
+    items.push({day:29,icon:"😇",title:"Las Martas",detail:"Santo"},{day:29,icon:"😇",title:"Beatriz",detail:"Santo"});
+  }
+  if(m===10){
+    for(let i=items.length-1;i>=0;i--) if(items[i].day===4&&items[i].icon==="saint") items.splice(i,1);
+    items.push({day:4,icon:"😇",title:"Los Franciscos",detail:"Santo"},{day:4,icon:"😇",title:"Pablo",detail:"Santo"});
+  }
+  if(m===11) items.push({day:3,icon:"🕯️",title:"Illa",detail:"En recuerdo"});
+  if(m===3) items.push({day:7,icon:"🕯️",title:"Papamó",detail:"En recuerdo"});
   data.reminders.filter(r=>!r.done&&r.date.startsWith(`${y}-${String(m).padStart(2,"0")}-`)).forEach(r=>items.push({day:Number(r.date.slice(-2)),icon:"🔔",title:r.title,detail:r.time?`${r.date.slice(-2)} de ${MONTHS[m-1].toLowerCase()} · ${r.time}`:`${r.date.slice(-2)} de ${MONTHS[m-1].toLowerCase()}`}));
   items.sort((a,b)=>a.day-b.day);
   $("#detailTitle").textContent=items.length?`Fechas importantes de ${MONTHS[m-1].toLowerCase()}`:"Fechas importantes";
@@ -259,7 +319,7 @@ function renderNextBirthday(){
     return;
   }
   const sameDay=candidates.filter(item=>item.date.getTime()===next.date.getTime());
-  nameEl.textContent=sameDay.map(item=>item.person.name).join(", ");
+  nameEl.textContent=sameDay.map(item=>personDisplayName(item.person)).join(", ");
   dateEl.textContent=`${next.type==="birthday"?"🎂":"😇"} ${next.date.getDate()} de ${MONTHS[next.date.getMonth()].toLowerCase()}`;
 }
 function renderNextReminder(){
@@ -272,8 +332,8 @@ function renderContacts(){
   const c=$("#contactsList");
   const q=($("#agendaSearch")?.value||"").trim().toLowerCase();
 
-  const people=data.people.filter(p =>
-    [p.name,p.phone,p.email,p.address,p.address2]
+  const people=data.people.filter(p => !p.calendarOnly).filter(p =>
+    [personDisplayName(p),p.name,p.phone,p.email,p.address,p.address2]
       .some(v => String(v||"").toLowerCase().includes(q))
   );
 
@@ -333,12 +393,12 @@ function renderContacts(){
       <article class="contact-card">
 
         <div class="contact-avatar">
-          ${esc(initials(p.name))}
+          ${esc(initials(personDisplayName(p)))}
         </div>
 
         <div class="contact-body">
 
-          <strong>${esc(p.name)}</strong>
+          <strong>${esc(personDisplayName(p))}</strong>
 
           <div class="contact-detail">
 
@@ -411,7 +471,7 @@ function renderCalendarSearch(query){
   if(!q){c.innerHTML="";return}
   const results=[];
   data.people.forEach((p,index)=>{
-    const name=String(p.name||"").toLowerCase();
+    const name=personDisplayName(p).toLowerCase();
     if(!name.includes(q))return;
     const b=birthdayDate(p,data.year),s=saintDateFor(p,data.year);
     if(b)results.push({index,type:"birthday",icon:"🎂",label:"Cumpleaños",day:b.getDate(),month:b.getMonth(),person:p});
@@ -453,6 +513,7 @@ function populateReminderPeople(){
   const excludedFromCongratulations=new Set(["modesto","pilar"]);
   reminderPeopleOptions=data.people
     .map((p,i)=>({p,i}))
+    .filter(({p})=>!p.calendarOnly)
     .filter(({p})=>!excludedFromCongratulations.has(String(p.name||"").trim().toLocaleLowerCase("es")))
     .sort((a,b)=>{
       const aConDios=/\\bcon\\s+dios\\b/i.test(String(a.p.address||""));
