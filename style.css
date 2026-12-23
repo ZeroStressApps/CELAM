@@ -1078,3 +1078,8 @@ body.celam-locked .topbar, body.celam-locked .user-bar, body.celam-locked .tabs,
 .miroleja-panel h3{margin:0 0 12px;color:#53665B;font-size:13px;letter-spacing:.08em;font-weight:800}
 .miroleja-panel p{margin:0;color:#293A31;font-family:"Playfair Display",serif;font-size:18px;line-height:1.55}
 @media(max-width:520px){.month-detail-tabs{width:100%}.month-detail-tab{flex:1;padding:9px 7px;font-size:12px}.miroleja-panel{padding:17px}.miroleja-panel p{font-size:16px}}
+
+/* El atributo hidden debe prevalecer sobre los display de los componentes */
+#monthDetailTabs[hidden],
+#monthEvents[hidden],
+#mirolejaPanel[hidden]{display:none!important}
