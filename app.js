@@ -678,7 +678,8 @@ function goToday(){viewDate=new Date(new Date().getFullYear(),new Date().getMont
 $("#todayBtn").onclick=goToday;$("#monthToday").onclick=goToday;
 
 $("#datesTab")?.addEventListener("click",()=>{activeMonthDetailTab="dates";renderMonthEvents()});
-$("#mirolejaTab")?.addEventListener("click",()=>{if(viewDate.getFullYear()!==2027)return;activeMonthDetailTab="miroleja";renderMonthEvents()});.addEventListener("input",()=>renderContacts());
+$("#mirolejaTab")?.addEventListener("click",()=>{if(viewDate.getFullYear()!==2027)return;activeMonthDetailTab="miroleja";renderMonthEvents()});
+$("#agendaSearch")?.addEventListener("input",()=>renderContacts());
 
 $("#addReminder")?.addEventListener("click",openReminder);
 $("#closeReminder")?.addEventListener("click",()=>$("#reminderDialog").close());
