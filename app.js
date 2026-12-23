@@ -279,7 +279,7 @@ function renderCalendar(){
     if(cy===now.getFullYear()&&cm===now.getMonth()&&dn===now.getDate())cell.classList.add("today");
     cell.innerHTML=`<div class="day-number">${dn}</div><div class="day-events"></div>`;
     const wrap=cell.querySelector(".day-events"),events=eventsFor(cy,cm+1,dn);
-    events.slice(0,3).forEach(e=>{const p=document.createElement("div");p.className=`event-pill ${e.type}`;if(e.type==="saint")p.innerHTML=`😇 ${esc(e.title)}`;else if(e.type==="memorial")p.textContent=`🕯️ ${e.title}`;else p.textContent=e.title;wrap.appendChild(p)});
+    events.slice(0,3).forEach(e=>{const p=document.createElement("div");p.className=`event-pill ${e.type}`;const icon=e.type==="saint"?"😇":e.type==="memorial"?"🕯️":"🎂";const name=document.createElement("span");name.className="event-name";name.textContent=e.title;const ico=document.createElement("span");ico.className="event-icon";ico.textContent=icon;p.append(ico,name);wrap.appendChild(p)});
     if(events.length>3){const p=document.createElement("div");p.className="event-pill more";p.textContent=`+${events.length-3} más`;wrap.appendChild(p)}
     grid.appendChild(cell);
   }
