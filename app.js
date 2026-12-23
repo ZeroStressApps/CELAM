@@ -232,7 +232,7 @@ function eventsFor(y,m,d){
   const out=[];
   data.people.forEach(p=>{
     const b=birthdayDate(p,y);
-    if(b&&b.getMonth()+1===m&&b.getDate()===d)out.push({type:"birthday",title:"🎂 "+personDisplayName(p)});
+    if(b&&b.getMonth()+1===m&&b.getDate()===d)out.push({type:"birthday",title:personDisplayName(p)});
     const s=saintDateFor(p,y);
     if(s&&s.getMonth()+1===m&&s.getDate()===d)out.push({type:"saint",title:personDisplayName(p)});
   });
@@ -253,7 +253,7 @@ function eventsFor(y,m,d){
   }
   out.push(...memorialEvents(y,m,d));
   data.reminders.forEach(r=>{
-    if(r.date===dateKey(y,m,d)&&!r.done)out.push({type:"reminder",title:"🔔 "+r.title});
+    if(r.date===dateKey(y,m,d)&&!r.done)out.push({type:"reminder",title:r.title});
   });
   return out;
 }

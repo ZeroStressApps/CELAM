@@ -1,4 +1,4 @@
-const CACHE = "celam-v44-etiquetas-nombres-completos";
+const CACHE = "celam-v45-iconos-sin-duplicar";
 
 const FILES = [
   "./",
