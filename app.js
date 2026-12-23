@@ -325,6 +325,7 @@ function renderMonthEvents(){
   items.sort((a,b)=>a.day-b.day);
   const tabs=$("#monthDetailTabs"),eventsPanel=$("#monthEvents"),mirolejaPanel=$("#mirolejaPanel");
   const isMirolejaYear=y===2027;
+  if(!isMirolejaYear) activeMonthDetailTab="dates";
   if(tabs) tabs.hidden=!isMirolejaYear;
   if(isMirolejaYear){
     const miroleja=MIROLEJAS_2027[m-1];
