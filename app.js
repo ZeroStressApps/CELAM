@@ -323,10 +323,12 @@ function renderMonthEvents(){
   if(m===3) items.push({day:7,icon:"🕯️",title:"Papamó",detail:"En recuerdo"});
   data.reminders.filter(r=>!r.done&&r.date.startsWith(`${y}-${String(m).padStart(2,"0")}-`)).forEach(r=>items.push({day:Number(r.date.slice(-2)),icon:"🔔",title:r.title,detail:r.time?`${r.date.slice(-2)} de ${MONTHS[m-1].toLowerCase()} · ${r.time}`:`${r.date.slice(-2)} de ${MONTHS[m-1].toLowerCase()}`}));
   items.sort((a,b)=>a.day-b.day);
+
   const tabs=$("#monthDetailTabs"),eventsPanel=$("#monthEvents"),mirolejaPanel=$("#mirolejaPanel");
   const isMirolejaYear=y===2027;
-  if(!isMirolejaYear) activeMonthDetailTab="dates";
   if(tabs) tabs.hidden=!isMirolejaYear;
+  if(!isMirolejaYear) activeMonthDetailTab="dates";
+
   if(isMirolejaYear){
     const miroleja=MIROLEJAS_2027[m-1];
     $("#mirolejaTitle").textContent=miroleja.title;
@@ -676,9 +678,7 @@ function goToday(){viewDate=new Date(new Date().getFullYear(),new Date().getMont
 $("#todayBtn").onclick=goToday;$("#monthToday").onclick=goToday;
 
 $("#datesTab")?.addEventListener("click",()=>{activeMonthDetailTab="dates";renderMonthEvents()});
-$("#mirolejaTab")?.addEventListener("click",()=>{if(viewDate.getFullYear()!==2027)return;activeMonthDetailTab="miroleja";renderMonthEvents()});
-$("#calendarSearch")?.addEventListener("input",e=>renderCalendarSearch(e.target.value));
-$("#agendaSearch")?.addEventListener("input",()=>renderContacts());
+$("#mirolejaTab")?.addEventListener("click",()=>{if(viewDate.getFullYear()!==2027)return;activeMonthDetailTab="miroleja";renderMonthEvents()});.addEventListener("input",()=>renderContacts());
 
 $("#addReminder")?.addEventListener("click",openReminder);
 $("#closeReminder")?.addEventListener("click",()=>$("#reminderDialog").close());
