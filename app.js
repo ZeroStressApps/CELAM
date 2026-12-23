@@ -326,7 +326,11 @@ function renderMonthEvents(){
 
   const tabs=$("#monthDetailTabs"),eventsPanel=$("#monthEvents"),mirolejaPanel=$("#mirolejaPanel");
   const isMirolejaYear=y===2027;
-  if(tabs) tabs.hidden=!isMirolejaYear;
+  if(tabs){
+    tabs.hidden=!isMirolejaYear;
+    tabs.style.display=isMirolejaYear?"flex":"none";
+    tabs.setAttribute("aria-hidden",String(!isMirolejaYear));
+  }
   if(!isMirolejaYear) activeMonthDetailTab="dates";
 
   if(isMirolejaYear){
