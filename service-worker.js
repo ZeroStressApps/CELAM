@@ -1,4 +1,4 @@
-const CACHE = "celam-v51-miroleja-fix";
+const CACHE = "celam-v52-miroleja-fix";
 
 const FILES = [
   "./",
