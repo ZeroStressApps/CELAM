@@ -287,19 +287,22 @@ function renderCalendar(){
 let monthDetailTab="dates";
 function setMonthDetailTab(tab){
   const mirolejaAvailable = viewDate.getFullYear() === 2027;
+  if(!mirolejaAvailable) tab = "dates";
   if(tab === "miroleja" && !mirolejaAvailable) tab = "dates";
   monthDetailTab=tab;
   const dates=tab==="dates";
+  const tabsContainer=$(".month-detail-tabs");
   const mirolejaTab=$("#monthMirolejaTab");
-  if(mirolejaTab) mirolejaTab.hidden=!mirolejaAvailable;
+  const datesTab=$("#monthDatesTab");
   const mirolejaPanel=$("#monthMiroleja");
-  if(!mirolejaAvailable && mirolejaPanel) mirolejaPanel.hidden=true;
-  $("#monthDatesTab").classList.toggle("active",dates);
-  $("#monthMirolejaTab").classList.toggle("active",!dates);
-  $("#monthDatesTab").setAttribute("aria-selected",String(dates));
-  $("#monthMirolejaTab").setAttribute("aria-selected",String(!dates));
-  $("#monthEvents").hidden=!dates;
-  $("#monthMiroleja").hidden=dates;
+  const datesPanel=$("#monthEvents");
+  // Fuera de 2027 desaparece la barra completa, no queda un hueco reservado.
+  if(tabsContainer) tabsContainer.hidden=!mirolejaAvailable;
+  if(mirolejaTab) mirolejaTab.hidden=!mirolejaAvailable;
+  if(mirolejaPanel) mirolejaPanel.hidden=!mirolejaAvailable || dates;
+  if(datesTab){datesTab.classList.toggle("active",dates);datesTab.setAttribute("aria-selected",String(dates));}
+  if(mirolejaTab){mirolejaTab.classList.toggle("active",!dates && mirolejaAvailable);mirolejaTab.setAttribute("aria-selected",String(!dates && mirolejaAvailable));}
+  if(datesPanel) datesPanel.hidden=!dates;
   $("#detailTitle").textContent=dates?`Fechas importantes de ${MONTHS[viewDate.getMonth()].toLowerCase()}`:`Miroleja de ${MONTHS[viewDate.getMonth()].toLowerCase()}`;
 }
 function renderMonthEvents(){

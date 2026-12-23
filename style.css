@@ -1043,6 +1043,7 @@ body.celam-locked .topbar, body.celam-locked .user-bar, body.celam-locked .tabs,
 
 /* Contenido mensual: fechas importantes y Miroleja */
 .month-detail-tabs{display:flex;gap:8px;margin:12px 0 14px;padding:4px;background:rgba(226,232,222,.55);border-radius:14px}
+.month-detail-tabs[hidden],.month-detail-tab[hidden]{display:none!important}
 .month-detail-tab{flex:1;min-width:0;border:0;border-radius:11px;padding:11px 9px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
 .month-detail-tab.active{background:var(--paper);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .month-detail-tab:focus-visible{outline:2px solid var(--sage-dark);outline-offset:2px}
