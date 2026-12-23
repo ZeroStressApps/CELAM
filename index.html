@@ -20,7 +20,10 @@
  <button class="icon-button" id="todayBtn" aria-label="Ir a hoy">⌂</button>
  <div class="brand">
     <img src="assets/celam-logo.png" alt="CELAM">
-<div class="brand-year" id="yearTitle"><span class="brand-year-number" id="yearNumber">2026</span><div class="anniversary-ribbon" id="anniversaryRibbon" hidden><span class="anniversary-main">20.º ANIVERSARIO</span></div></div>
+<div class="brand-year-wrap">
+  <div class="brand-year" id="yearTitle">2026</div>
+  <div class="anniversary-badge" id="anniversaryBadge" hidden>✦ 20.º ANIVERSARIO ✦</div>
+</div>
 </div>
   </header>
   <div id="userBar" class="user-bar" hidden>
@@ -151,15 +154,7 @@
         <div class="section-heading compact">
           <div><span class="eyebrow">ESTE MES</span><h2 id="detailTitle">Fechas importantes</h2></div>
         </div>
-        <div class="month-detail-tabs" role="tablist" aria-label="Contenido del mes">
-          <button type="button" class="month-detail-tab active" id="monthDatesTab" role="tab" aria-selected="true" aria-controls="monthEvents">Fechas importantes</button>
-          <button type="button" class="month-detail-tab" id="monthMirolejaTab" role="tab" aria-selected="false" aria-controls="monthMiroleja">Miroleja</button>
-        </div>
-        <div id="monthEvents" class="event-list month-detail-panel" role="tabpanel" aria-labelledby="monthDatesTab"></div>
-        <div id="monthMiroleja" class="month-miroleja-panel" role="tabpanel" aria-labelledby="monthMirolejaTab" hidden>
-          <div class="miroleja-heading"><span class="miroleja-symbol">✦</span><div><span class="eyebrow">LA MIROLEJA DE <span id="mirolejaMonth">ENERO</span></span><h3 id="mirolejaTopic">LA JOTA MIRONA</h3></div></div>
-          <p class="miroleja-placeholder" id="mirolejaText"></p>
-        </div>
+        <div id="monthEvents" class="event-list"></div>
       </section>
     </section>
 

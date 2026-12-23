@@ -220,9 +220,10 @@ function nextAnnualDate(p,type,from=new Date()){
   return d;
 }
 function render(){
-  const selectedYear = viewDate.getFullYear();
-  $("#yearNumber").textContent = selectedYear;
-  $("#anniversaryRibbon").hidden = selectedYear !== 2027;
+  const currentYear=viewDate.getFullYear();
+  $("#yearTitle").textContent=currentYear;
+  const anniversaryBadge=$("#anniversaryBadge");
+  if(anniversaryBadge) anniversaryBadge.hidden=currentYear!==2027;
   $("#themeTitle").textContent=data.theme;
   $("#monthTitle").textContent=MONTHS[viewDate.getMonth()];
   renderTodayCelebrations();
@@ -286,55 +287,6 @@ function renderCalendar(){
     grid.appendChild(cell);
   }
 }
-const MIROLEJA_TITLES_2027 = [
-  'LA JOTA MIRONA',
-  'TORTILLA ESPAÑOLA',
-  'LA PEDIDA',
-  '¡UN RELOJ!',
-  'LA BAÑERA',
-  'EL ENREDÓN',
-  'CHINITO TÚ, …',
-  'EL BORREGUINO',
-  'VISITA TURÍSTICA A TOLEDO',
-  'EL CAMIÓN',
-  'ANGELITA Y EL SELLO',
-  'WHY I LIKE CHRISTMAS'
-];
-const MIROLEJAS_2027 = [
-  "Cambian las modas y las generaciones, pero los Mirones seguimos dando guerra en todas las reuniones.",
-  "Esto nos demuestra que el pensamiento crítico nos lleva a problemas irresolubles.",
-  "Lo que importa de verdad en una relación no es la perfección, sino la naturalidad, el sentido del humor y la complicidad de saber reírse juntos incluso en los momentos más «sonoros» e incómodos.",
-  "Lo importante es el qué, es indiferente el cómo.",
-  "Hay que querer a tus hermanos para aumentar tu seguridad.",
-  "Dios escribe derecho con los renglones torcidos. «Vaya, ya me he enredao».",
-  "Antes de darlo por sentado, mira bien lo que has encontrado.",
-  "La paciencia tiene un límite... sobre todo cuando un borreguino con lacito rojo te madruga tres días seguidos; a veces hasta el regalo hecho con más cariño acaba pidiendo a gritos pasar a la cazuela.",
-  "La capacidad de asombro es diferente en los adultos que los niños... Para gusto los colores!!!!",
-  "Con constancia y esfuerzo podemos conseguir todo aquello que nos propongamos. Todo esfuerzo antes o después tiene su recompensa.",
-  "Vísteme despacio que tengo prisa.",
-  "Si la ilusión guía el camino, no hay obstáculo en el destino."
-];
-let monthDetailTab="dates";
-function setMonthDetailTab(tab){
-  const mirolejaAvailable = viewDate.getFullYear() === 2027;
-  if(!mirolejaAvailable) tab = "dates";
-  if(tab === "miroleja" && !mirolejaAvailable) tab = "dates";
-  monthDetailTab=tab;
-  const dates=tab==="dates";
-  const tabsContainer=$(".month-detail-tabs");
-  const mirolejaTab=$("#monthMirolejaTab");
-  const datesTab=$("#monthDatesTab");
-  const mirolejaPanel=$("#monthMiroleja");
-  const datesPanel=$("#monthEvents");
-  // Fuera de 2027 desaparece la barra completa, no queda un hueco reservado.
-  if(tabsContainer) tabsContainer.hidden=!mirolejaAvailable;
-  if(mirolejaTab) mirolejaTab.hidden=!mirolejaAvailable;
-  if(mirolejaPanel) mirolejaPanel.hidden=!mirolejaAvailable || dates;
-  if(datesTab){datesTab.classList.toggle("active",dates);datesTab.setAttribute("aria-selected",String(dates));}
-  if(mirolejaTab){mirolejaTab.classList.toggle("active",!dates && mirolejaAvailable);mirolejaTab.setAttribute("aria-selected",String(!dates && mirolejaAvailable));}
-  if(datesPanel) datesPanel.hidden=!dates;
-  $("#detailTitle").textContent=dates?`Fechas importantes de ${MONTHS[viewDate.getMonth()].toLowerCase()}`:`Miroleja de ${MONTHS[viewDate.getMonth()].toLowerCase()}`;
-}
 function renderMonthEvents(){
   const m=viewDate.getMonth()+1,y=viewDate.getFullYear(),items=[];
   data.people.forEach(p=>{
@@ -355,12 +307,7 @@ function renderMonthEvents(){
   if(m===3) items.push({day:7,icon:"🕯️",title:"Papamó",detail:"En recuerdo"});
   data.reminders.filter(r=>!r.done&&r.date.startsWith(`${y}-${String(m).padStart(2,"0")}-`)).forEach(r=>items.push({day:Number(r.date.slice(-2)),icon:"🔔",title:r.title,detail:r.time?`${r.date.slice(-2)} de ${MONTHS[m-1].toLowerCase()} · ${r.time}`:`${r.date.slice(-2)} de ${MONTHS[m-1].toLowerCase()}`}));
   items.sort((a,b)=>a.day-b.day);
-  $("#mirolejaMonth").textContent=MONTHS[m-1].toLocaleUpperCase("es");
-  const mirolejaText=$("#mirolejaText");
-  const mirolejaTopic=$("#mirolejaTopic");
-  if(mirolejaTopic) mirolejaTopic.textContent = y===2027 ? MIROLEJA_TITLES_2027[m-1] : "";
-  if(mirolejaText) mirolejaText.textContent = y===2027 ? MIROLEJAS_2027[m-1] : "";
-  setMonthDetailTab(y===2027?monthDetailTab:"dates");
+  $("#detailTitle").textContent=items.length?`Fechas importantes de ${MONTHS[m-1].toLowerCase()}`:"Fechas importantes";
   $("#monthEvents").innerHTML=items.length?items.map(i=>`<div class="event-item"><div class="event-date">${i.icon==="saint"?"😇":i.icon}<br>${i.day}</div><div><strong>${esc(i.title)}</strong><span>${esc(i.detail)}</span></div></div>`).join(""):`<div class="empty">Todavía no hay fechas configuradas para este mes.</div>`;
 }
 function renderNextBirthday(){
@@ -695,8 +642,6 @@ function goToday(){viewDate=new Date(new Date().getFullYear(),new Date().getMont
 $("#todayBtn").onclick=goToday;$("#monthToday").onclick=goToday;
 
 $("#calendarSearch")?.addEventListener("input",e=>renderCalendarSearch(e.target.value));
-$("#monthDatesTab")?.addEventListener("click",()=>setMonthDetailTab("dates"));
-$("#monthMirolejaTab")?.addEventListener("click",()=>setMonthDetailTab("miroleja"));
 $("#agendaSearch")?.addEventListener("input",()=>renderContacts());
 
 $("#addReminder")?.addEventListener("click",openReminder);
