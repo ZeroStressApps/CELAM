@@ -284,6 +284,20 @@ function renderCalendar(){
     grid.appendChild(cell);
   }
 }
+const MIROLEJAS_2027 = [
+  "Cambian las modas y las generaciones, pero los Mirones seguimos dando guerra en todas las reuniones.",
+  "Esto nos demuestra que el pensamiento crítico nos lleva a problemas irresolubles.",
+  "Lo que importa de verdad en una relación no es la perfección, sino la naturalidad, el sentido del humor y la complicidad de saber reírse juntos incluso en los momentos más «sonoros» e incómodos.",
+  "Lo importante es el qué, es indiferente el cómo.",
+  "Hay que querer a tus hermanos para aumentar tu seguridad.",
+  "Dios escribe derecho con los renglones torcidos. «Vaya, ya me he enredao».",
+  "Antes de darlo por sentado, mira bien lo que has encontrado.",
+  "La paciencia tiene un límite... sobre todo cuando un borreguino con lacito rojo te madruga tres días seguidos; a veces hasta el regalo hecho con más cariño acaba pidiendo a gritos pasar a la cazuela.",
+  "La capacidad de asombro es diferente en los adultos que los niños... Para gusto los colores!!!!",
+  "Con constancia y esfuerzo podemos conseguir todo aquello que nos propongamos. Todo esfuerzo antes o después tiene su recompensa.",
+  "Vísteme despacio que tengo prisa.",
+  "Si la ilusión guía el camino, no hay obstáculo en el destino."
+];
 let monthDetailTab="dates";
 function setMonthDetailTab(tab){
   const mirolejaAvailable = viewDate.getFullYear() === 2027;
@@ -326,6 +340,8 @@ function renderMonthEvents(){
   data.reminders.filter(r=>!r.done&&r.date.startsWith(`${y}-${String(m).padStart(2,"0")}-`)).forEach(r=>items.push({day:Number(r.date.slice(-2)),icon:"🔔",title:r.title,detail:r.time?`${r.date.slice(-2)} de ${MONTHS[m-1].toLowerCase()} · ${r.time}`:`${r.date.slice(-2)} de ${MONTHS[m-1].toLowerCase()}`}));
   items.sort((a,b)=>a.day-b.day);
   $("#mirolejaMonth").textContent=MONTHS[m-1].toLocaleUpperCase("es");
+  const mirolejaText=$("#mirolejaText");
+  if(mirolejaText) mirolejaText.textContent = y===2027 ? MIROLEJAS_2027[m-1] : "";
   setMonthDetailTab(y===2027?monthDetailTab:"dates");
   $("#monthEvents").innerHTML=items.length?items.map(i=>`<div class="event-item"><div class="event-date">${i.icon==="saint"?"😇":i.icon}<br>${i.day}</div><div><strong>${esc(i.title)}</strong><span>${esc(i.detail)}</span></div></div>`).join(""):`<div class="empty">Todavía no hay fechas configuradas para este mes.</div>`;
 }
