@@ -1,4 +1,4 @@
-const CACHE = "celam-v54-auto-update";
+const CACHE = "celam-v55-auto-update-check";
 
 const FILES = [
   "./",
