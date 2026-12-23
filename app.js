@@ -24,6 +24,7 @@ let activeMonthDetailTab="dates";
 const REMINDERS_KEY="celam-personal-reminders-v1";
 const POPUP_KEY="celam-shown-reminders-v1";
 const REMINDERS_COLLECTION="reminders";
+function reminderDisplayTitle(title){return String(title||"").replace(/\\s·\\s/g," ");}
 let REMINDER_USER_UID="";
 let REMINDER_USER_NAME="";
 let REMINDERS_SYNCING=false;
@@ -321,7 +322,7 @@ function renderMonthEvents(){
   }
   if(m===11) items.push({day:3,icon:"🕯️",title:"Illa",detail:"En recuerdo"});
   if(m===3) items.push({day:7,icon:"🕯️",title:"Papamó",detail:"En recuerdo"});
-  data.reminders.filter(r=>!r.done&&r.date.startsWith(`${y}-${String(m).padStart(2,"0")}-`)).forEach(r=>items.push({day:Number(r.date.slice(-2)),icon:"🔔",title:r.title,detail:r.time?`${r.date.slice(-2)} de ${MONTHS[m-1].toLowerCase()} · ${r.time}`:`${r.date.slice(-2)} de ${MONTHS[m-1].toLowerCase()}`}));
+  data.reminders.filter(r=>!r.done&&r.date.startsWith(`${y}-${String(m).padStart(2,"0")}-`)).forEach(r=>items.push({day:Number(r.date.slice(-2)),icon:"🔔",title:reminderDisplayTitle(r.title),detail:r.time?`${r.date.slice(-2)} de ${MONTHS[m-1].toLowerCase()} · ${r.time}`:`${r.date.slice(-2)} de ${MONTHS[m-1].toLowerCase()}`}));
   items.sort((a,b)=>a.day-b.day);
 
   const tabs=$("#monthDetailTabs"),eventsPanel=$("#monthEvents"),mirolejaPanel=$("#mirolejaPanel");
@@ -391,7 +392,7 @@ function renderNextBirthday(){
 }
 function renderNextReminder(){
   const now=Date.now(),rs=data.reminders.filter(r=>!r.done&&new Date(`${r.date}T${r.time||"23:59"}`).getTime()>=now).sort((a,b)=>new Date(`${a.date}T${a.time||"23:59"}`)-new Date(`${b.date}T${b.time||"23:59"}`)),r=rs[0];
-  $("#nextReminderTitle").textContent=r?r.title:"No hay recordatorios";
+  $("#nextReminderTitle").textContent=r?reminderDisplayTitle(r.title):"No hay recordatorios";
   $("#nextReminderDate").textContent=r?`${r.date}${r.time?" · "+r.time:""}`:"Añade uno desde Recordatorios";
 }
 
@@ -557,7 +558,7 @@ function renderReminders(){
   const c=$("#remindersList"),rs=[...data.reminders].sort((a,b)=>new Date(`${a.date}T${a.time||"23:59"}`)-new Date(`${b.date}T${b.time||"23:59"}`));
   if(!rs.length){c.innerHTML=`<div class="empty">No tienes recordatorios todavía.</div>`;return}
   c.innerHTML=rs.map((r,i)=>`<article class="reminder-item ${r.done?"completed":""}">
-    <div class="reminder-main"><div class="reminder-icon">🔔</div><div><strong>${esc(r.title)}</strong><span>${esc(r.date)}${r.time?" · "+esc(r.time):""}${r.note?" · "+esc(r.note):""}</span></div></div>
+    <div class="reminder-main"><div class="reminder-icon">🔔</div><div><strong>${esc(reminderDisplayTitle(r.title))}</strong><span>${esc(r.date)}${r.time?" · "+esc(r.time):""}${r.note?" · "+esc(r.note):""}</span></div></div>
     <div class="reminder-actions"><button class="edit-btn" data-edit="${i}" aria-label="Modificar">✎</button><button class="done-btn" data-done="${i}" aria-label="Marcar completado">${r.done?"↩":"✓"}</button><button class="delete-btn" data-delete="${i}" aria-label="Eliminar">×</button></div>
   </article>`).join("");
   c.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{
@@ -621,8 +622,9 @@ function openReminder(reminder=null){
   }
   if(reminder){
     const personIndex=data.people.findIndex(p=>{
-      const expected=`${p.name} · ${reminder.type==="saint"?"santo":"cumpleaños"}`;
-      return expected===reminder.title;
+      const expected=`${p.name} ${reminder.type==="saint"?"santo":"cumpleaños"}`;
+      const legacyExpected=`${p.name} · ${reminder.type==="saint"?"santo":"cumpleaños"}`;
+      return expected===reminder.title || legacyExpected===reminder.title;
     });
     if(personIndex>=0){
       $("#reminderPerson").value=String(personIndex);
@@ -674,7 +676,7 @@ function checkDueReminders(){
   if(!due.length)return;
   const r=due[0],id=String(r.id||`${r.title}-${r.date}`);
   $("#popupTitle").textContent="No te olvides de felicitar a...";
-  $("#popupText").textContent=[r.title,r.note].filter(Boolean).join(" · ");
+  $("#popupText").textContent=[reminderDisplayTitle(r.title),r.note].filter(Boolean).join(" · ");
   popup.dataset.reminderId=id;
   popup.showModal();
   // Se marca como mostrado solo cuando la ventana se ha abierto correctamente.
@@ -719,7 +721,7 @@ $("#reminderForm")?.addEventListener("submit",e=>{
     return;
   }
   const normalizedTime=time?time.padStart(5,"0"):"";
-  const title=`${p.name} · ${type==="birthday"?"cumpleaños":"santo"}`;
+  const title=`${p.name} ${type==="birthday"?"cumpleaños":"santo"}`;
   if(EDITING_REMINDER_ID){
     const r=data.reminders.find(x=>x.id===EDITING_REMINDER_ID);
     if(r){
