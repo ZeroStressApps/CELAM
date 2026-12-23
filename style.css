@@ -1053,3 +1053,14 @@ body.celam-locked .topbar, body.celam-locked .user-bar, body.celam-locked .tabs,
 .miroleja-symbol{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:13px;background:#E7F0E9;color:#587160;font-size:22px}
 .miroleja-heading h3{margin:3px 0 0;font-family:"Playfair Display",serif;font-size:19px;line-height:1.2;color:var(--ink)}
 .miroleja-placeholder{margin:17px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+
+
+/* CELAM 20.º aniversario: distintivo visible únicamente en 2027 */
+.brand-year{display:flex;flex-direction:column;align-items:center;gap:8px;letter-spacing:normal}
+.brand-year-number{font:inherit;line-height:1;letter-spacing:inherit}
+.anniversary-ribbon{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 22px 8px;border:1px solid #159CB5;border-radius:7px;background:linear-gradient(135deg,#f4fcff 0%,#dff5fa 50%,#f4fcff 100%);box-shadow:0 3px 9px rgba(24,52,93,.12);color:#18345D;white-space:nowrap;transform:rotate(-1deg)}
+.anniversary-ribbon[hidden]{display:none!important}
+.anniversary-ribbon:before,.anniversary-ribbon:after{content:"✦";position:absolute;top:50%;transform:translateY(-50%);color:#159CB5;font-size:13px}
+.anniversary-ribbon:before{left:7px}.anniversary-ribbon:after{right:7px}
+.anniversary-main{font-family:"Playfair Display",Georgia,serif;font-size:clamp(12px,1.5vw,16px);font-weight:700;letter-spacing:1.1px}
+@media(max-width:600px){.brand-year{gap:6px}.anniversary-ribbon{padding:5px 19px 6px}.anniversary-main{font-size:11px;letter-spacing:.7px}}

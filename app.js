@@ -220,7 +220,9 @@ function nextAnnualDate(p,type,from=new Date()){
   return d;
 }
 function render(){
-  $("#yearTitle").textContent=viewDate.getFullYear();
+  const selectedYear = viewDate.getFullYear();
+  $("#yearNumber").textContent = selectedYear;
+  $("#anniversaryRibbon").hidden = selectedYear !== 2027;
   $("#themeTitle").textContent=data.theme;
   $("#monthTitle").textContent=MONTHS[viewDate.getMonth()];
   renderTodayCelebrations();
