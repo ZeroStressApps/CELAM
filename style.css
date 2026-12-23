@@ -1087,3 +1087,9 @@ body.celam-locked .topbar, body.celam-locked .user-bar, body.celam-locked .tabs,
 /* Asegurar que el atributo hidden prevalece sobre los display de componentes */
 [hidden]{display:none!important}
 .month-detail-tabs[hidden],.miroleja-panel[hidden],#monthEvents[hidden]{display:none!important}
+
+
+/* Recordatorios del calendario: permitir dos líneas sin partir palabras y abreviar solo Cumpleaños */
+.event-pill.reminder{display:flex;align-items:flex-start;white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:none;max-width:100%;min-width:0}
+.event-pill.reminder .event-icon{flex:0 0 auto}
+.event-pill.reminder .event-name{display:block;min-width:0;flex:1 1 auto;white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:none;line-height:1.15}
