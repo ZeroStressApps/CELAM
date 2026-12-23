@@ -752,34 +752,53 @@ switchView=function(view){
   _switchView(view);
 };
 
-// Actualización automática de la PWA: al activarse un service worker nuevo,
- // recargamos una sola vez para que HTML, CSS y JavaScript pertenezcan a la misma versión.
+// Actualización automática de la PWA.
+// Comprueba al abrir y cada vez que la app vuelve a primer plano.
+// El service worker nuevo toma el control y la app se recarga una sola vez.
 if("serviceWorker" in navigator){
   let refreshingForUpdate=false;
+  let lastUpdateCheck=0;
+  let updateRegistration=null;
+
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
-    if(!navigator.serviceWorker.controller || refreshingForUpdate) return;
+    if(refreshingForUpdate) return;
     refreshingForUpdate=true;
     window.location.reload();
   });
-  window.addEventListener("load",async()=>{
+
+  async function checkPwaUpdate(force=false){
+    const now=Date.now();
+    if(!updateRegistration || (!force && now-lastUpdateCheck<60000)) return;
+    lastUpdateCheck=now;
     try{
-      const registration=await navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"});
-      await registration.update();
-      registration.addEventListener("updatefound",()=>{
-        const installing=registration.installing;
-        if(installing){
-          installing.addEventListener("statechange",()=>{
-            if(installing.state==="installed" && navigator.serviceWorker.controller){
-              console.info("CELAM: nueva versión instalada; se activará automáticamente.");
-            }
-          });
-        }
-      });
+      await updateRegistration.update();
+      if(updateRegistration.waiting){
+        updateRegistration.waiting.postMessage({type:"SKIP_WAITING"});
+      }
     }catch(error){
       console.warn("CELAM: no se pudo comprobar la actualización de la PWA.",error);
     }
+  }
+
+  window.addEventListener("load",async()=>{
+    try{
+      updateRegistration=await navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"});
+      await checkPwaUpdate(true);
+      if(updateRegistration.waiting){
+        updateRegistration.waiting.postMessage({type:"SKIP_WAITING"});
+      }
+    }catch(error){
+      console.warn("CELAM: no se pudo registrar la actualización de la PWA.",error);
+    }
+  });
+
+  window.addEventListener("pageshow",()=>checkPwaUpdate());
+  window.addEventListener("focus",()=>checkPwaUpdate());
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="visible") checkPwaUpdate();
   });
 }
+
 render();
 // CELAM siempre inicia en Calendario, sin restaurar la última sección visitada.
 switchView("calendar");
