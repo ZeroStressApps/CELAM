@@ -286,8 +286,14 @@ function renderCalendar(){
 }
 let monthDetailTab="dates";
 function setMonthDetailTab(tab){
+  const mirolejaAvailable = viewDate.getFullYear() === 2027;
+  if(tab === "miroleja" && !mirolejaAvailable) tab = "dates";
   monthDetailTab=tab;
   const dates=tab==="dates";
+  const mirolejaTab=$("#monthMirolejaTab");
+  if(mirolejaTab) mirolejaTab.hidden=!mirolejaAvailable;
+  const mirolejaPanel=$("#monthMiroleja");
+  if(!mirolejaAvailable && mirolejaPanel) mirolejaPanel.hidden=true;
   $("#monthDatesTab").classList.toggle("active",dates);
   $("#monthMirolejaTab").classList.toggle("active",!dates);
   $("#monthDatesTab").setAttribute("aria-selected",String(dates));
@@ -317,7 +323,7 @@ function renderMonthEvents(){
   data.reminders.filter(r=>!r.done&&r.date.startsWith(`${y}-${String(m).padStart(2,"0")}-`)).forEach(r=>items.push({day:Number(r.date.slice(-2)),icon:"🔔",title:r.title,detail:r.time?`${r.date.slice(-2)} de ${MONTHS[m-1].toLowerCase()} · ${r.time}`:`${r.date.slice(-2)} de ${MONTHS[m-1].toLowerCase()}`}));
   items.sort((a,b)=>a.day-b.day);
   $("#mirolejaMonth").textContent=MONTHS[m-1].toLocaleUpperCase("es");
-  setMonthDetailTab(monthDetailTab);
+  setMonthDetailTab(y===2027?monthDetailTab:"dates");
   $("#monthEvents").innerHTML=items.length?items.map(i=>`<div class="event-item"><div class="event-date">${i.icon==="saint"?"😇":i.icon}<br>${i.day}</div><div><strong>${esc(i.title)}</strong><span>${esc(i.detail)}</span></div></div>`).join(""):`<div class="empty">Todavía no hay fechas configuradas para este mes.</div>`;
 }
 function renderNextBirthday(){
