@@ -284,6 +284,20 @@ function renderCalendar(){
     grid.appendChild(cell);
   }
 }
+const MIROLEJA_TITLES_2027 = [
+  'LA JOTA MIRONA',
+  'TORTILLA ESPAÑOLA',
+  'LA PEDIDA',
+  '¡UN RELOJ!',
+  'LA BAÑERA',
+  'EL ENREDÓN',
+  'CHINITO TÚ, …',
+  'EL BORREGUINO',
+  'VISITA TURÍSTICA A TOLEDO',
+  'EL CAMIÓN',
+  'ANGELITA Y EL SELLO',
+  'WHY I LIKE CHRISTMAS'
+];
 const MIROLEJAS_2027 = [
   "Cambian las modas y las generaciones, pero los Mirones seguimos dando guerra en todas las reuniones.",
   "Esto nos demuestra que el pensamiento crítico nos lleva a problemas irresolubles.",
@@ -341,6 +355,8 @@ function renderMonthEvents(){
   items.sort((a,b)=>a.day-b.day);
   $("#mirolejaMonth").textContent=MONTHS[m-1].toLocaleUpperCase("es");
   const mirolejaText=$("#mirolejaText");
+  const mirolejaTopic=$("#mirolejaTopic");
+  if(mirolejaTopic) mirolejaTopic.textContent = y===2027 ? MIROLEJA_TITLES_2027[m-1] : "";
   if(mirolejaText) mirolejaText.textContent = y===2027 ? MIROLEJAS_2027[m-1] : "";
   setMonthDetailTab(y===2027?monthDetailTab:"dates");
   $("#monthEvents").innerHTML=items.length?items.map(i=>`<div class="event-item"><div class="event-date">${i.icon==="saint"?"😇":i.icon}<br>${i.day}</div><div><strong>${esc(i.title)}</strong><span>${esc(i.detail)}</span></div></div>`).join(""):`<div class="empty">Todavía no hay fechas configuradas para este mes.</div>`;
