@@ -327,9 +327,20 @@ function renderMonthEvents(){
   const tabs=$("#monthDetailTabs"),eventsPanel=$("#monthEvents"),mirolejaPanel=$("#mirolejaPanel");
   const isMirolejaYear=y===2027;
   if(tabs){
-    tabs.hidden=!isMirolejaYear;
-    tabs.style.display=isMirolejaYear?"flex":"none";
-    tabs.setAttribute("aria-hidden",String(!isMirolejaYear));
+    if(isMirolejaYear){
+      tabs.hidden=false;
+      tabs.style.display="flex";
+      tabs.setAttribute("aria-hidden","false");
+      if(!$("#datesTab")||!$("#mirolejaTab")){
+        tabs.innerHTML='<button type="button" class="month-detail-tab active" id="datesTab" role="tab" aria-selected="true">Fechas importantes</button><button type="button" class="month-detail-tab" id="mirolejaTab" role="tab" aria-selected="false">Miroleja</button>';
+      }
+    }else{
+      activeMonthDetailTab="dates";
+      tabs.replaceChildren();
+      tabs.hidden=true;
+      tabs.style.display="none";
+      tabs.setAttribute("aria-hidden","true");
+    }
   }
   if(!isMirolejaYear) activeMonthDetailTab="dates";
 
@@ -681,8 +692,10 @@ $("#nextMonth").onclick=()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.g
 function goToday(){viewDate=new Date(new Date().getFullYear(),new Date().getMonth(),1);switchView("calendar");render();window.scrollTo({top:0,behavior:"smooth"})}
 $("#todayBtn").onclick=goToday;$("#monthToday").onclick=goToday;
 
-$("#datesTab")?.addEventListener("click",()=>{activeMonthDetailTab="dates";renderMonthEvents()});
-$("#mirolejaTab")?.addEventListener("click",()=>{if(viewDate.getFullYear()!==2027)return;activeMonthDetailTab="miroleja";renderMonthEvents()});
+$("#monthDetailTabs")?.addEventListener("click",e=>{
+  if(e.target.closest("#datesTab")){activeMonthDetailTab="dates";renderMonthEvents()}
+  if(e.target.closest("#mirolejaTab")&&viewDate.getFullYear()===2027){activeMonthDetailTab="miroleja";renderMonthEvents()}
+});
 $("#agendaSearch")?.addEventListener("input",()=>renderContacts());
 
 $("#addReminder")?.addEventListener("click",openReminder);
