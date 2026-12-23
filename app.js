@@ -24,7 +24,7 @@ let activeMonthDetailTab="dates";
 const REMINDERS_KEY="celam-personal-reminders-v1";
 const POPUP_KEY="celam-shown-reminders-v1";
 const REMINDERS_COLLECTION="reminders";
-function reminderDisplayTitle(title){return String(title||"").replace(/\\s·\\s/g," ");}
+function reminderDisplayTitle(title){return String(title||"").replace(/\s·\s/g," ");}
 let REMINDER_USER_UID="";
 let REMINDER_USER_NAME="";
 let REMINDERS_SYNCING=false;
