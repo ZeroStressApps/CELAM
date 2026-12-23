@@ -752,7 +752,34 @@ switchView=function(view){
   _switchView(view);
 };
 
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js"));
+// Actualización automática de la PWA: al activarse un service worker nuevo,
+ // recargamos una sola vez para que HTML, CSS y JavaScript pertenezcan a la misma versión.
+if("serviceWorker" in navigator){
+  let refreshingForUpdate=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if(!navigator.serviceWorker.controller || refreshingForUpdate) return;
+    refreshingForUpdate=true;
+    window.location.reload();
+  });
+  window.addEventListener("load",async()=>{
+    try{
+      const registration=await navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"});
+      await registration.update();
+      registration.addEventListener("updatefound",()=>{
+        const installing=registration.installing;
+        if(installing){
+          installing.addEventListener("statechange",()=>{
+            if(installing.state==="installed" && navigator.serviceWorker.controller){
+              console.info("CELAM: nueva versión instalada; se activará automáticamente.");
+            }
+          });
+        }
+      });
+    }catch(error){
+      console.warn("CELAM: no se pudo comprobar la actualización de la PWA.",error);
+    }
+  });
+}
 render();
 // CELAM siempre inicia en Calendario, sin restaurar la última sección visitada.
 switchView("calendar");
