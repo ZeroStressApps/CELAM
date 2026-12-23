@@ -284,6 +284,18 @@ function renderCalendar(){
     grid.appendChild(cell);
   }
 }
+let monthDetailTab="dates";
+function setMonthDetailTab(tab){
+  monthDetailTab=tab;
+  const dates=tab==="dates";
+  $("#monthDatesTab").classList.toggle("active",dates);
+  $("#monthMirolejaTab").classList.toggle("active",!dates);
+  $("#monthDatesTab").setAttribute("aria-selected",String(dates));
+  $("#monthMirolejaTab").setAttribute("aria-selected",String(!dates));
+  $("#monthEvents").hidden=!dates;
+  $("#monthMiroleja").hidden=dates;
+  $("#detailTitle").textContent=dates?`Fechas importantes de ${MONTHS[viewDate.getMonth()].toLowerCase()}`:`Miroleja de ${MONTHS[viewDate.getMonth()].toLowerCase()}`;
+}
 function renderMonthEvents(){
   const m=viewDate.getMonth()+1,y=viewDate.getFullYear(),items=[];
   data.people.forEach(p=>{
@@ -304,7 +316,8 @@ function renderMonthEvents(){
   if(m===3) items.push({day:7,icon:"🕯️",title:"Papamó",detail:"En recuerdo"});
   data.reminders.filter(r=>!r.done&&r.date.startsWith(`${y}-${String(m).padStart(2,"0")}-`)).forEach(r=>items.push({day:Number(r.date.slice(-2)),icon:"🔔",title:r.title,detail:r.time?`${r.date.slice(-2)} de ${MONTHS[m-1].toLowerCase()} · ${r.time}`:`${r.date.slice(-2)} de ${MONTHS[m-1].toLowerCase()}`}));
   items.sort((a,b)=>a.day-b.day);
-  $("#detailTitle").textContent=items.length?`Fechas importantes de ${MONTHS[m-1].toLowerCase()}`:"Fechas importantes";
+  $("#mirolejaMonth").textContent=MONTHS[m-1].toLocaleUpperCase("es");
+  setMonthDetailTab(monthDetailTab);
   $("#monthEvents").innerHTML=items.length?items.map(i=>`<div class="event-item"><div class="event-date">${i.icon==="saint"?"😇":i.icon}<br>${i.day}</div><div><strong>${esc(i.title)}</strong><span>${esc(i.detail)}</span></div></div>`).join(""):`<div class="empty">Todavía no hay fechas configuradas para este mes.</div>`;
 }
 function renderNextBirthday(){
@@ -639,6 +652,8 @@ function goToday(){viewDate=new Date(new Date().getFullYear(),new Date().getMont
 $("#todayBtn").onclick=goToday;$("#monthToday").onclick=goToday;
 
 $("#calendarSearch")?.addEventListener("input",e=>renderCalendarSearch(e.target.value));
+$("#monthDatesTab")?.addEventListener("click",()=>setMonthDetailTab("dates"));
+$("#monthMirolejaTab")?.addEventListener("click",()=>setMonthDetailTab("miroleja"));
 $("#agendaSearch")?.addEventListener("input",()=>renderContacts());
 
 $("#addReminder")?.addEventListener("click",openReminder);

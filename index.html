@@ -151,7 +151,15 @@
         <div class="section-heading compact">
           <div><span class="eyebrow">ESTE MES</span><h2 id="detailTitle">Fechas importantes</h2></div>
         </div>
-        <div id="monthEvents" class="event-list"></div>
+        <div class="month-detail-tabs" role="tablist" aria-label="Contenido del mes">
+          <button type="button" class="month-detail-tab active" id="monthDatesTab" role="tab" aria-selected="true" aria-controls="monthEvents">Fechas importantes</button>
+          <button type="button" class="month-detail-tab" id="monthMirolejaTab" role="tab" aria-selected="false" aria-controls="monthMiroleja">Miroleja</button>
+        </div>
+        <div id="monthEvents" class="event-list month-detail-panel" role="tabpanel" aria-labelledby="monthDatesTab"></div>
+        <div id="monthMiroleja" class="month-miroleja-panel" role="tabpanel" aria-labelledby="monthMirolejaTab" hidden>
+          <div class="miroleja-heading"><span class="miroleja-symbol">✦</span><div><span class="eyebrow">LA MIROLEJA DE <span id="mirolejaMonth">ENERO</span></span><h3>Una pequeña reflexión para este mes</h3></div></div>
+          <p class="miroleja-placeholder">La Miroleja corta de este mes se incorporará aquí.</p>
+        </div>
       </section>
     </section>
 
