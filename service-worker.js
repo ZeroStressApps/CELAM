@@ -1,4 +1,4 @@
-const CACHE = "celam-v56-reminder-label";
+const CACHE = "celam-v57-reminder-title";
 
 const FILES = [
   "./",
