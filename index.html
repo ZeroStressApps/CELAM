@@ -154,7 +154,15 @@
         <div class="section-heading compact">
           <div><span class="eyebrow">ESTE MES</span><h2 id="detailTitle">Fechas importantes</h2></div>
         </div>
-        <div id="monthEvents" class="event-list"></div>
+        <div id="monthDetailTabs" class="month-detail-tabs" hidden role="tablist" aria-label="Contenido del mes">
+          <button type="button" class="month-detail-tab active" id="datesTab" role="tab" aria-selected="true">Fechas importantes</button>
+          <button type="button" class="month-detail-tab" id="mirolejaTab" role="tab" aria-selected="false">Miroleja</button>
+        </div>
+        <div id="monthEvents" class="event-list" role="tabpanel"></div>
+        <section id="mirolejaPanel" class="miroleja-panel" role="tabpanel" hidden>
+          <h3 id="mirolejaTitle"></h3>
+          <p id="mirolejaText"></p>
+        </section>
       </section>
     </section>
 
