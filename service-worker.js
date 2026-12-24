@@ -1,4 +1,5 @@
-const CACHE = "celam-v57-reminder-title";
+/* CELAM PWA: actualización automática web/app */
+const CACHE = "celam-v58-auto-update-20261224";
 
 const FILES = [
   "./",
@@ -20,34 +21,44 @@ self.addEventListener("install", event => {
   );
 });
 
+// Permite que la página active inmediatamente una versión recién instalada.
+self.addEventListener("message", event => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys =>
-        Promise.all(
-          keys
-            .filter(key => key !== CACHE)
-            .map(key => caches.delete(key))
-        )
-      )
+      .then(keys => Promise.all(
+        keys.filter(key => key !== CACHE).map(key => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
+  const request = event.request;
+  if (request.method !== "GET") return;
 
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Prioriza siempre la versión publicada. La caché solo es respaldo sin conexión.
   event.respondWith(
-    fetch(event.request)
+    fetch(new Request(request, { cache: "no-store" }))
       .then(response => {
-        const copy = response.clone();
-
-        caches.open(CACHE).then(cache => {
-          cache.put(event.request, copy);
-        });
-
+        if (response && response.ok && response.type === "basic") {
+          const copy = response.clone();
+          caches.open(CACHE).then(cache => cache.put(request, copy));
+        }
         return response;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(request).then(cached => {
+        if (cached) return cached;
+        if (request.mode === "navigate") return caches.match("./index.html");
+        return Response.error();
+      }))
   );
 });
