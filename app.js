@@ -698,6 +698,7 @@ $("#monthDetailTabs")?.addEventListener("click",e=>{
   if(e.target.closest("#datesTab")){activeMonthDetailTab="dates";renderMonthEvents()}
   if(e.target.closest("#mirolejaTab")&&viewDate.getFullYear()===2027){activeMonthDetailTab="miroleja";renderMonthEvents()}
 });
+$("#calendarSearch")?.addEventListener("input",e=>renderCalendarSearch(e.target.value));
 $("#agendaSearch")?.addEventListener("input",()=>renderContacts());
 
 $("#addReminder")?.addEventListener("click",openReminder);
