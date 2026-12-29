@@ -843,11 +843,11 @@ async function loadCalendarPickupAdmin(){
     const snap=await pickupNoticeRef().get();
     const notice=snap.exists?(snap.data()||{}):{};
     $("#calendarPickupEnabled").checked=notice.enabled===true;
-    $("#calendarPickupTitle").value=notice.title||"Recogida del calendario 2027";
-    $("#calendarPickupDescription").value=notice.description||"Programa el aviso para todos los usuarios. Solo dejará de aparecer a quienes respondan «Ya lo tengo».";
-    $("#calendarPickupAnswer1").value=notice.answer1||"Ya lo tengo";
-    $("#calendarPickupAnswer2").value=notice.answer2||"Todavía no";
-    $("#calendarPickupAnswer3").value=notice.answer3??"No me da la vida";
+    $("#calendarPickupTitle").value=notice.title||"";
+    $("#calendarPickupDescription").value=notice.description||"";
+    $("#calendarPickupAnswer1").value=notice.answer1||"";
+    $("#calendarPickupAnswer2").value=notice.answer2||"";
+    $("#calendarPickupAnswer3").value=notice.answer3||"";
     const start=notice.startsAt?.toDate?notice.startsAt.toDate():notice.startsAt?new Date(notice.startsAt):null;
     if(start&&!Number.isNaN(start.getTime())){
       const local=new Date(start.getTime()-start.getTimezoneOffset()*60000);

@@ -219,22 +219,22 @@
       <div class="admin-tab-panel" id="adminPanelNotice" role="tabpanel" aria-labelledby="adminTabNotice" hidden>
       <section class="admin-section" id="calendarPickupAdminSection">
         <div class="section-heading compact"><div><span class="eyebrow">AVISO GLOBAL</span><h2>Configurar aviso</h2></div></div>
-        <p class="challenge-note">Personaliza el título y la descripción que verán los familiares en el popup, además de programar y activar el aviso. Solo dejará de aparecer a quienes respondan «Ya lo tengo».</p>
+        <p class="challenge-note">Personaliza el título y la descripción que verán los familiares en el popup, además de programar y activar el aviso.</p>
         <form id="calendarPickupAdminForm" class="pickup-admin-form">
           <label>Título
-            <input id="calendarPickupTitle" type="text" maxlength="100" value="Recogida del calendario 2027" required>
+            <input id="calendarPickupTitle" type="text" maxlength="100" value="" required>
           </label>
           <label>Descripción
-            <textarea id="calendarPickupDescription" rows="3" maxlength="500" required>Programa el aviso para todos los usuarios. Solo dejará de aparecer a quienes respondan «Ya lo tengo».</textarea>
+            <textarea id="calendarPickupDescription" rows="3" maxlength="500" required></textarea>
           </label>
           <label>Respuesta 1 (obligatoria): POSITIVA. Al seleccionarla, el aviso deja de aparecer definitivamente para ese usuario.
-            <input id="calendarPickupAnswer1" type="text" maxlength="80" value="Ya lo tengo" required>
+            <input id="calendarPickupAnswer1" type="text" maxlength="80" value="" required>
           </label>
           <label>Respuesta 2 (obligatoria): NEGATIVA. Al seleccionarla, el aviso volverá a aparecer la próxima vez que ese usuario entre en CELAM.
-            <input id="calendarPickupAnswer2" type="text" maxlength="80" value="Todavía no" required>
+            <input id="calendarPickupAnswer2" type="text" maxlength="80" value="" required>
           </label>
           <label>Respuesta 3 (opcional): NEGATIVA. Al seleccionarla, el aviso volverá a aparecer la próxima vez que ese usuario entre en CELAM.
-            <input id="calendarPickupAnswer3" type="text" maxlength="80" value="No me da la vida">
+            <input id="calendarPickupAnswer3" type="text" maxlength="80" value="">
           </label>
           <label class="pickup-toggle"><input id="calendarPickupEnabled" type="checkbox"> Activar aviso global</label>
           <label>Fecha y hora de inicio <input id="calendarPickupStart" type="datetime-local" required></label>

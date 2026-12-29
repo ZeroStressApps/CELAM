@@ -1,5 +1,5 @@
 /* CELAM PWA: actualización automática web/app */
-const CACHE = "celam-v63-editable-notice-responses-20261229";
+const CACHE = "celam-v64-empty-notice-fields-20261229";
 
 const FILES = [
   "./",
