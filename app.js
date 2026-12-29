@@ -762,7 +762,25 @@ function pickupMessage(text,isError=false){const el=$("#calendarPickupMessage");
 function pickupAdminMessage(text,isError=false){const el=$("#calendarPickupAdminMessage");if(el){el.textContent=text||"";el.classList.toggle("error",!!isError);el.classList.toggle("success",!isError);}}
 function pickupNoticeRef(){return pickupDb()?.collection("globalNotices").doc(PICKUP_NOTICE_ID)||null;}
 function pickupResponsesRef(){return pickupNoticeRef()?.collection("responses")||null;}
-function pickupAnswerLabel(answer){return ({collected:"Ya lo tengo",pending:"Todavía no",busy:"No me da la vida"})[answer]||"Sin respuesta";}
+function pickupAnswerLabel(answer){
+  const defaults={collected:"Ya lo tengo",pending:"Todavía no",busy:"No me da la vida"};
+  const notice=window.CELAM_PICKUP_NOTICE_CONFIG||{};
+  return ({collected:notice.answer1||defaults.collected,pending:notice.answer2||defaults.pending,busy:notice.answer3||defaults.busy})[answer]||"Sin respuesta";
+}
+function pickupApplyAnswerLabels(notice={}){
+  window.CELAM_PICKUP_NOTICE_CONFIG=notice;
+  const labels=[
+    ["collected",notice.answer1||"Ya lo tengo"],
+    ["pending",notice.answer2||"Todavía no"],
+    ["busy",notice.answer3||""]
+  ];
+  labels.forEach(([key,label])=>{
+    const button=document.querySelector(`[data-pickup-answer="${key}"]`);
+    if(!button)return;
+    button.textContent=label;
+    button.hidden=key==="busy"&&!label.trim();
+  });
+}
 
 async function checkCalendarPickupNotice(userOrUid){
   const uid=typeof userOrUid==="string"?userOrUid:(userOrUid?.uid||"");
@@ -783,6 +801,7 @@ async function checkCalendarPickupNotice(userOrUid){
     const popupDescription=$("#calendarPickupPopupDescription");
     if(popupTitle)popupTitle.textContent=notice.title||"¿Has recogido ya tu calendario?";
     if(popupDescription)popupDescription.textContent=notice.description||"Recuerda recoger tu calendario físico 2027 en Príncipe de Vergara.";
+    pickupApplyAnswerLabels(notice);
     if(notice.enabled!==true){if(dialog.open)dialog.close();return;}
     const start=notice.startsAt?.toDate?notice.startsAt.toDate():new Date(notice.startsAt||0);
     if(!Number.isFinite(start.getTime())||Date.now()<start.getTime()){if(dialog.open)dialog.close();return;}
@@ -826,6 +845,9 @@ async function loadCalendarPickupAdmin(){
     $("#calendarPickupEnabled").checked=notice.enabled===true;
     $("#calendarPickupTitle").value=notice.title||"Recogida del calendario 2027";
     $("#calendarPickupDescription").value=notice.description||"Programa el aviso para todos los usuarios. Solo dejará de aparecer a quienes respondan «Ya lo tengo».";
+    $("#calendarPickupAnswer1").value=notice.answer1||"Ya lo tengo";
+    $("#calendarPickupAnswer2").value=notice.answer2||"Todavía no";
+    $("#calendarPickupAnswer3").value=notice.answer3??"No me da la vida";
     const start=notice.startsAt?.toDate?notice.startsAt.toDate():notice.startsAt?new Date(notice.startsAt):null;
     if(start&&!Number.isNaN(start.getTime())){
       const local=new Date(start.getTime()-start.getTimezoneOffset()*60000);
@@ -841,12 +863,16 @@ $("#calendarPickupAdminForm")?.addEventListener("submit",async event=>{
   const enabled=$("#calendarPickupEnabled").checked;
   const title=$("#calendarPickupTitle").value.trim();
   const description=$("#calendarPickupDescription").value.trim();
+  const answer1=$("#calendarPickupAnswer1").value.trim();
+  const answer2=$("#calendarPickupAnswer2").value.trim();
+  const answer3=$("#calendarPickupAnswer3").value.trim();
   const raw=$("#calendarPickupStart").value;
-  if(!title||!description){pickupAdminMessage("Completa el título y la descripción.",true);return;}
+  if(!title||!description||!answer1||!answer2){pickupAdminMessage("Completa el título, la descripción y las dos respuestas obligatorias.",true);return;}
   if(enabled&&!raw){pickupAdminMessage("Indica la fecha y hora de inicio.",true);return;}
   try{
     const startsAt=raw?new Date(raw):new Date();
-    await pickupNoticeRef().set({title,description,enabled,startsAt:firebase.firestore.Timestamp.fromDate(startsAt),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:window.CELAM_AUTH_CURRENT_USER?.uid||""},{merge:true});
+    await pickupNoticeRef().set({title,description,answer1,answer2,answer3,enabled,startsAt:firebase.firestore.Timestamp.fromDate(startsAt),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:window.CELAM_AUTH_CURRENT_USER?.uid||""},{merge:true});
+    pickupApplyAnswerLabels({answer1,answer2,answer3});
     pickupAdminMessage("Aviso guardado correctamente.");
     await loadCalendarPickupResponses();
   }catch(error){console.error(error);pickupAdminMessage("No se ha podido guardar. Comprueba las reglas de Firestore.",true);}

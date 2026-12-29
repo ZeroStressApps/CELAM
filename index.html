@@ -227,6 +227,15 @@
           <label>Descripción
             <textarea id="calendarPickupDescription" rows="3" maxlength="500" required>Programa el aviso para todos los usuarios. Solo dejará de aparecer a quienes respondan «Ya lo tengo».</textarea>
           </label>
+          <label>Respuesta 1 (obligatoria): POSITIVA. Al seleccionarla, el aviso deja de aparecer definitivamente para ese usuario.
+            <input id="calendarPickupAnswer1" type="text" maxlength="80" value="Ya lo tengo" required>
+          </label>
+          <label>Respuesta 2 (obligatoria): NEGATIVA. Al seleccionarla, el aviso volverá a aparecer la próxima vez que ese usuario entre en CELAM.
+            <input id="calendarPickupAnswer2" type="text" maxlength="80" value="Todavía no" required>
+          </label>
+          <label>Respuesta 3 (opcional): NEGATIVA. Al seleccionarla, el aviso volverá a aparecer la próxima vez que ese usuario entre en CELAM.
+            <input id="calendarPickupAnswer3" type="text" maxlength="80" value="No me da la vida">
+          </label>
           <label class="pickup-toggle"><input id="calendarPickupEnabled" type="checkbox"> Activar aviso global</label>
           <label>Fecha y hora de inicio <input id="calendarPickupStart" type="datetime-local" required></label>
           <div class="pickup-admin-actions"><button class="primary-button" type="submit">Guardar aviso</button><button class="secondary-button" type="button" id="refreshCalendarPickupResponses">Actualizar respuestas</button></div>
@@ -361,7 +370,7 @@
     <div class="calendar-pickup-options">
       <button type="button" class="primary-button" data-pickup-answer="collected">Ya lo tengo</button>
       <button type="button" class="secondary-button" data-pickup-answer="pending">Todavía no</button>
-      <button type="button" class="secondary-button" data-pickup-answer="busy">No me da la vida</button>
+      <button type="button" class="secondary-button" data-pickup-answer="busy" hidden>No me da la vida</button>
     </div>
     <p id="calendarPickupMessage" class="auth-message" aria-live="polite"></p>
   </dialog>
