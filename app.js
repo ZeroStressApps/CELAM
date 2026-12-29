@@ -240,7 +240,12 @@ function render(){
   if(currentYear!==2027) activeMonthDetailTab="dates";
   $("#yearTitle").textContent=currentYear;
   const anniversaryBadge=$("#anniversaryBadge");
-  if(anniversaryBadge) anniversaryBadge.hidden=currentYear!==2027;
+  const anniversaryYears={2027:20,2037:30,2047:40,2057:50};
+  const anniversary=anniversaryYears[currentYear];
+  if(anniversaryBadge){
+    anniversaryBadge.hidden=!anniversary;
+    if(anniversary) anniversaryBadge.textContent=`✦ ${anniversary}.º ANIVERSARIO ✦`;
+  }
   $("#themeTitle").textContent=data.theme;
   $("#monthTitle").textContent=MONTHS[viewDate.getMonth()];
   renderTodayCelebrations();
