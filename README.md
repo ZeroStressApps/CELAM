@@ -55,3 +55,10 @@ manteniendo una migración segura de los datos existentes.
 
 
 NOTA ADMINISTRADORA (v2): el UID fijo de Laura S. tiene acceso directo sin solicitud ni consentimiento previo. Las reglas definitivas también deben incluir isLauraS() como excepción en hasCurrentPrivacyConsent(). No aplicar reglas hasta publicar y comprobar esta versión.
+
+
+## v0.8.2
+- Administración reorganizada en dos pestañas internas: ACCESO PRIVADO y AVISO GLOBAL.
+- Se mantiene la gestión existente de usuarios autorizados y solicitudes.
+- El aviso de recogida 2027 y su seguimiento quedan agrupados en AVISO GLOBAL.
+- Sin cambios en las reglas de Firestore ni en la estructura de datos.

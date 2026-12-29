@@ -1106,3 +1106,41 @@ body.celam-locked .topbar, body.celam-locked .user-bar, body.celam-locked .tabs,
 .pickup-admin-form input[type="datetime-local"]{width:100%;min-height:44px;padding:9px;border:1px solid var(--line,#d9e2dc);border-radius:10px;background:var(--surface,#fff);color:inherit;}
 .pickup-admin-form .pickup-toggle{display:flex;align-items:center;gap:9px;}
 .pickup-admin-actions{display:flex;flex-wrap:wrap;gap:9px;}
+
+
+/* Pestañas internas del panel de Administración */
+.admin-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 18px 0 16px;
+  padding: 5px;
+  border: 1px solid var(--border, #dedbd4);
+  border-radius: 14px;
+  background: var(--surface-muted, #f4f2ed);
+}
+.admin-tab {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary, #68645e);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 750;
+  letter-spacing: .035em;
+  cursor: pointer;
+}
+.admin-tab.active {
+  background: var(--surface, #fff);
+  color: var(--text, #292722);
+  box-shadow: 0 1px 5px rgba(0,0,0,.09);
+}
+.admin-tab:focus-visible {
+  outline: 3px solid var(--accent, #8b7654);
+  outline-offset: 2px;
+}
+.admin-tab-panel[hidden] {
+  display: none !important;
+}

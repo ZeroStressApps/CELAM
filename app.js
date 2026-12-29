@@ -932,3 +932,28 @@ render();
 switchView("calendar");
 // Comprueba los recordatorios periódicamente mientras la app está abierta.
 setInterval(checkDueReminders,15000);
+
+
+/* Pestañas internas de Administración: Acceso privado / Aviso global. */
+(function initAdminTabs(){
+  const accessTab=document.getElementById("adminTabAccess");
+  const noticeTab=document.getElementById("adminTabNotice");
+  const accessPanel=document.getElementById("adminPanelAccess");
+  const noticePanel=document.getElementById("adminPanelNotice");
+  if(!accessTab||!noticeTab||!accessPanel||!noticePanel)return;
+
+  function selectAdminTab(which){
+    const showAccess=which==="access";
+    accessTab.classList.toggle("active",showAccess);
+    noticeTab.classList.toggle("active",!showAccess);
+    accessTab.setAttribute("aria-selected",String(showAccess));
+    noticeTab.setAttribute("aria-selected",String(!showAccess));
+    accessPanel.hidden=!showAccess;
+    noticePanel.hidden=showAccess;
+    if(!showAccess && typeof window.CELAM_LOAD_CALENDAR_PICKUP_ADMIN==="function"){
+      window.CELAM_LOAD_CALENDAR_PICKUP_ADMIN();
+    }
+  }
+  accessTab.addEventListener("click",()=>selectAdminTab("access"));
+  noticeTab.addEventListener("click",()=>selectAdminTab("notice"));
+})();

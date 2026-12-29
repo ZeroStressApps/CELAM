@@ -1,5 +1,5 @@
 /* CELAM PWA: actualización automática web/app */
-const CACHE = "celam-v60-global-calendar-pickup-20261229";
+const CACHE = "celam-v61-admin-tabs-20261229";
 
 const FILES = [
   "./",

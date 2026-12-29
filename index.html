@@ -198,6 +198,25 @@
         <p>Desde aquí puedes gestionar las cuentas familiares autorizadas. Esta zona solo está disponible para administradores.</p>
       </section>
 
+      <div class="admin-tabs" role="tablist" aria-label="Secciones de administración">
+        <button type="button" class="admin-tab active" id="adminTabAccess" role="tab" aria-selected="true" aria-controls="adminPanelAccess">ACCESO PRIVADO</button>
+        <button type="button" class="admin-tab" id="adminTabNotice" role="tab" aria-selected="false" aria-controls="adminPanelNotice">AVISO GLOBAL</button>
+      </div>
+
+      <div class="admin-tab-panel" id="adminPanelAccess" role="tabpanel" aria-labelledby="adminTabAccess">
+      <section class="admin-section" id="adminUsersSection">
+        <div class="section-heading compact">
+          <div><span class="eyebrow">ACCESO PRIVADO</span><h2>Usuarios autorizados</h2></div>
+          <button type="button" class="secondary-button" id="refreshAccessRequests">Actualizar solicitudes</button>
+        </div>
+        <p class="challenge-note">Laura S. puede autorizar las cuentas familiares. Comprueba el correo y asigna a cada cuenta su identidad familiar antes de aprobarla.</p>
+        <div id="adminAccessRequests" class="admin-challenge-list" aria-live="polite"><p class="challenge-note">Cargando solicitudes…</p></div>
+        <div class="section-heading compact" style="margin-top:18px"><div><span class="eyebrow">CUENTAS ACTIVAS</span><h3>Acceso concedido</h3></div></div>
+        <div id="adminAuthorizedUsers" class="admin-challenge-list" aria-live="polite"><p class="challenge-note">Cargando usuarios…</p></div>
+      </section>
+      </div>
+
+      <div class="admin-tab-panel" id="adminPanelNotice" role="tabpanel" aria-labelledby="adminTabNotice" hidden>
       <section class="admin-section" id="calendarPickupAdminSection">
         <div class="section-heading compact"><div><span class="eyebrow">AVISO GLOBAL</span><h2>Recogida del calendario 2027</h2></div></div>
         <p class="challenge-note">Programa el aviso para todos los usuarios. Solo dejará de aparecer a quienes respondan «Ya lo tengo».</p>
@@ -210,17 +229,7 @@
         <div class="section-heading compact" style="margin-top:18px"><div><span class="eyebrow">SEGUIMIENTO</span><h3>Respuestas familiares</h3></div></div>
         <div id="calendarPickupResponses" class="admin-challenge-list" aria-live="polite"><p class="challenge-note">Carga las respuestas para consultar el estado.</p></div>
       </section>
-
-      <section class="admin-section" id="adminUsersSection">
-        <div class="section-heading compact">
-          <div><span class="eyebrow">ACCESO PRIVADO</span><h2>Usuarios autorizados</h2></div>
-          <button type="button" class="secondary-button" id="refreshAccessRequests">Actualizar solicitudes</button>
-        </div>
-        <p class="challenge-note">Laura S. puede autorizar las cuentas familiares. Comprueba el correo y asigna a cada cuenta su identidad familiar antes de aprobarla.</p>
-        <div id="adminAccessRequests" class="admin-challenge-list" aria-live="polite"><p class="challenge-note">Cargando solicitudes…</p></div>
-        <div class="section-heading compact" style="margin-top:18px"><div><span class="eyebrow">CUENTAS ACTIVAS</span><h3>Acceso concedido</h3></div></div>
-        <div id="adminAuthorizedUsers" class="admin-challenge-list" aria-live="polite"><p class="challenge-note">Cargando usuarios…</p></div>
-      </section>
+      </div>
     </section>
 
     <section id="treeView" class="view">
