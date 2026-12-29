@@ -62,3 +62,5 @@ NOTA ADMINISTRADORA (v2): el UID fijo de Laura S. tiene acceso directo sin solic
 - Se mantiene la gestión existente de usuarios autorizados y solicitudes.
 - El aviso de recogida 2027 y su seguimiento quedan agrupados en AVISO GLOBAL.
 - Sin cambios en las reglas de Firestore ni en la estructura de datos.
+
+- AVISO GLOBAL: título y descripción editables desde Administración; ambos se muestran en el popup de los usuarios. La programación y las respuestas individuales mantienen su funcionamiento.

@@ -218,9 +218,15 @@
 
       <div class="admin-tab-panel" id="adminPanelNotice" role="tabpanel" aria-labelledby="adminTabNotice" hidden>
       <section class="admin-section" id="calendarPickupAdminSection">
-        <div class="section-heading compact"><div><span class="eyebrow">AVISO GLOBAL</span><h2>Recogida del calendario 2027</h2></div></div>
-        <p class="challenge-note">Programa el aviso para todos los usuarios. Solo dejará de aparecer a quienes respondan «Ya lo tengo».</p>
+        <div class="section-heading compact"><div><span class="eyebrow">AVISO GLOBAL</span><h2>Configurar aviso</h2></div></div>
+        <p class="challenge-note">Personaliza el título y la descripción que verán los familiares en el popup, además de programar y activar el aviso. Solo dejará de aparecer a quienes respondan «Ya lo tengo».</p>
         <form id="calendarPickupAdminForm" class="pickup-admin-form">
+          <label>Título
+            <input id="calendarPickupTitle" type="text" maxlength="100" value="Recogida del calendario 2027" required>
+          </label>
+          <label>Descripción
+            <textarea id="calendarPickupDescription" rows="3" maxlength="500" required>Programa el aviso para todos los usuarios. Solo dejará de aparecer a quienes respondan «Ya lo tengo».</textarea>
+          </label>
           <label class="pickup-toggle"><input id="calendarPickupEnabled" type="checkbox"> Activar aviso global</label>
           <label>Fecha y hora de inicio <input id="calendarPickupStart" type="datetime-local" required></label>
           <div class="pickup-admin-actions"><button class="primary-button" type="submit">Guardar aviso</button><button class="secondary-button" type="button" id="refreshCalendarPickupResponses">Actualizar respuestas</button></div>
@@ -350,8 +356,8 @@
   </dialog>
 
   <dialog id="calendarPickupDialog" class="identity-dialog calendar-pickup-dialog">
-    <div class="dialog-header"><div><span class="eyebrow">AVISO FAMILIAR · 2027</span><h2>¿Has recogido ya tu calendario?</h2></div></div>
-    <p class="identity-intro">Recuerda recoger tu calendario físico 2027 en Príncipe de Vergara.</p>
+    <div class="dialog-header"><div><span class="eyebrow">AVISO FAMILIAR</span><h2 id="calendarPickupPopupTitle">¿Has recogido ya tu calendario?</h2></div></div>
+    <p class="identity-intro" id="calendarPickupPopupDescription">Recuerda recoger tu calendario físico 2027 en Príncipe de Vergara.</p>
     <div class="calendar-pickup-options">
       <button type="button" class="primary-button" data-pickup-answer="collected">Ya lo tengo</button>
       <button type="button" class="secondary-button" data-pickup-answer="pending">Todavía no</button>
