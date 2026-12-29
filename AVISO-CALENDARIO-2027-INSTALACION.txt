@@ -1,0 +1,22 @@
+CELAM - AVISO GLOBAL DE RECOGIDA DEL CALENDARIO 2027
+
+La nueva versión incorpora un popup global con tres respuestas:
+- Ya lo tengo
+- Todavía no
+- No me da la vida
+
+La respuesta se guarda en Firestore en globalNotices/calendarPickup2027/responses/{UID}.
+Por tanto, es por usuario y no por dispositivo. Solo “Ya lo tengo” deja de mostrar el popup. Las otras dos respuestas hacen que vuelva a aparecer en cada nueva entrada.
+
+CONFIGURACIÓN OBLIGATORIA EN FIRESTORE
+1. Publica primero esta versión de la aplicación.
+2. En Firebase Console > Firestore Database > Rules, sustituye las reglas por el contenido actualizado de FIRESTORE-REGLAS-PRIVACIDAD.txt.
+3. Publica las reglas.
+4. Entra en CELAM con la cuenta administradora. En Administración > Recogida del calendario 2027, activa el aviso y elige fecha/hora de inicio. Guarda.
+5. En el bloque “Respuestas familiares” podrás consultar quién ha respondido y quién sigue sin respuesta.
+
+IMPORTANTE
+- No actives el aviso hasta haber publicado las reglas nuevas.
+- Las reglas incluidas mantienen el modelo de acceso privado existente y añaden permisos específicos para este aviso.
+- Los usuarios solo pueden escribir/leer su propia respuesta; la administradora puede consultar todas.
+- El aviso no envía notificaciones push: aparece al entrar en CELAM una vez alcanzada la fecha/hora configurada.

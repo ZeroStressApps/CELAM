@@ -748,6 +748,126 @@ $("#closeBirthdayPopup")?.addEventListener("click",()=>{
 });
 
 
+
+/* =========================
+   AVISO GLOBAL: CALENDARIO FÍSICO 2027
+   Respuesta asociada al UID, nunca al dispositivo.
+   ========================= */
+const PICKUP_NOTICE_ID="calendarPickup2027";
+let PICKUP_CURRENT_UID="";
+let PICKUP_CHECK_TOKEN=0;
+function pickupDb(){return window.CELAM_FIRESTORE_DB||null;}
+function pickupIsAdmin(){return !!window.CELAM_IS_ADMIN;}
+function pickupMessage(text,isError=false){const el=$("#calendarPickupMessage");if(el){el.textContent=text||"";el.classList.toggle("error",!!isError);el.classList.toggle("success",!isError);}}
+function pickupAdminMessage(text,isError=false){const el=$("#calendarPickupAdminMessage");if(el){el.textContent=text||"";el.classList.toggle("error",!!isError);el.classList.toggle("success",!isError);}}
+function pickupNoticeRef(){return pickupDb()?.collection("globalNotices").doc(PICKUP_NOTICE_ID)||null;}
+function pickupResponsesRef(){return pickupNoticeRef()?.collection("responses")||null;}
+function pickupAnswerLabel(answer){return ({collected:"Ya lo tengo",pending:"Todavía no",busy:"No me da la vida"})[answer]||"Sin respuesta";}
+
+async function checkCalendarPickupNotice(userOrUid){
+  const uid=typeof userOrUid==="string"?userOrUid:(userOrUid?.uid||"");
+  PICKUP_CURRENT_UID=uid;
+  const token=++PICKUP_CHECK_TOKEN;
+  const dialog=$("#calendarPickupDialog");
+  if(!uid||!dialog)return;
+  const db=pickupDb();if(!db)return;
+  try{
+    const [noticeSnap,responseSnap]=await Promise.all([
+      pickupNoticeRef().get(),
+      pickupResponsesRef().doc(uid).get()
+    ]);
+    if(token!==PICKUP_CHECK_TOKEN||uid!==PICKUP_CURRENT_UID)return;
+    if(!noticeSnap.exists){if(dialog.open)dialog.close();return;}
+    const notice=noticeSnap.data()||{};
+    if(notice.enabled!==true){if(dialog.open)dialog.close();return;}
+    const start=notice.startsAt?.toDate?notice.startsAt.toDate():new Date(notice.startsAt||0);
+    if(!Number.isFinite(start.getTime())||Date.now()<start.getTime()){if(dialog.open)dialog.close();return;}
+    const response=responseSnap.exists?(responseSnap.data()||{}):null;
+    if(response?.answer==="collected"){if(dialog.open)dialog.close();return;}
+    pickupMessage("");
+    if(!dialog.open)dialog.showModal();
+  }catch(error){
+    console.error("CELAM: no se pudo comprobar el aviso de recogida:",error);
+  }
+}
+
+async function saveCalendarPickupAnswer(answer){
+  const uid=PICKUP_CURRENT_UID;
+  if(!uid||!["collected","pending","busy"].includes(answer))return;
+  const buttons=$("#calendarPickupDialog")?.querySelectorAll("[data-pickup-answer]")||[];
+  buttons.forEach(b=>b.disabled=true);
+  pickupMessage("Guardando tu respuesta…");
+  try{
+    const user=window.CELAM_AUTH_CURRENT_USER;
+    const db=pickupDb();
+    if(!db||!user||user.uid!==uid)throw new Error("No se ha podido verificar tu sesión. Vuelve a entrar.");
+    await pickupResponsesRef().doc(uid).set({uid,answer,answeredAt:firebase.firestore.FieldValue.serverTimestamp(),memberName:window.CELAM_CURRENT_MEMBER_NAME||""},{merge:true});
+    const dialog=$("#calendarPickupDialog");if(dialog?.open)dialog.close();
+    if(pickupIsAdmin())loadCalendarPickupResponses();
+  }catch(error){
+    console.error("CELAM: no se pudo guardar la respuesta del calendario:",error);
+    pickupMessage("No se ha podido guardar tu respuesta. Comprueba la conexión e inténtalo de nuevo.",true);
+  }finally{buttons.forEach(b=>b.disabled=false);}
+}
+
+document.querySelectorAll("[data-pickup-answer]").forEach(button=>button.addEventListener("click",()=>saveCalendarPickupAnswer(button.dataset.pickupAnswer)));
+window.CELAM_CHECK_CALENDAR_PICKUP=checkCalendarPickupNotice;
+
+async function loadCalendarPickupAdmin(){
+  if(!pickupIsAdmin())return;
+  const form=$("#calendarPickupAdminForm");if(!form)return;
+  try{
+    const snap=await pickupNoticeRef().get();
+    const notice=snap.exists?(snap.data()||{}):{};
+    $("#calendarPickupEnabled").checked=notice.enabled===true;
+    const start=notice.startsAt?.toDate?notice.startsAt.toDate():notice.startsAt?new Date(notice.startsAt):null;
+    if(start&&!Number.isNaN(start.getTime())){
+      const local=new Date(start.getTime()-start.getTimezoneOffset()*60000);
+      $("#calendarPickupStart").value=local.toISOString().slice(0,16);
+    }
+    await loadCalendarPickupResponses();
+  }catch(error){pickupAdminMessage("No se ha podido cargar la configuración. Revisa las reglas de Firestore.",true);console.error(error);}
+}
+
+$("#calendarPickupAdminForm")?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!pickupIsAdmin())return;
+  const enabled=$("#calendarPickupEnabled").checked;
+  const raw=$("#calendarPickupStart").value;
+  if(enabled&&!raw){pickupAdminMessage("Indica la fecha y hora de inicio.",true);return;}
+  try{
+    const startsAt=raw?new Date(raw):new Date();
+    await pickupNoticeRef().set({enabled,startsAt:firebase.firestore.Timestamp.fromDate(startsAt),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:PICKUP_CURRENT_UID},{merge:true});
+    pickupAdminMessage("Aviso guardado correctamente.");
+    await loadCalendarPickupResponses();
+  }catch(error){console.error(error);pickupAdminMessage("No se ha podido guardar. Comprueba las reglas de Firestore.",true);}
+});
+$("#refreshCalendarPickupResponses")?.addEventListener("click",loadCalendarPickupResponses);
+
+window.CELAM_LOAD_CALENDAR_PICKUP_ADMIN=loadCalendarPickupAdmin;
+
+async function loadCalendarPickupResponses(){
+  if(!pickupIsAdmin())return;
+  const target=$("#calendarPickupResponses");if(!target)return;
+  target.innerHTML='<p class="challenge-note">Cargando respuestas…</p>';
+  try{
+    const [responsesSnap,usersSnap]=await Promise.all([
+      pickupResponsesRef().get(),
+      pickupDb().collection("authorizedUsers").get()
+    ]);
+    const responseByUid=new Map(responsesSnap.docs.map(doc=>[doc.id,doc.data()||{}]));
+    const rows=usersSnap.docs.map(doc=>{
+      const user=doc.data()||{};const response=responseByUid.get(doc.id);
+      return {uid:doc.id,memberName:user.memberName||"Usuario",answer:response?.answer||"unanswered",enabled:user.enabled===true};
+    }).filter(row=>row.enabled);
+    const adminUid=window.CELAM_AUTH_CURRENT_USER?.uid;
+    if(adminUid){const own=responseByUid.get(adminUid);rows.push({uid:adminUid,memberName:"Laura S.",answer:own?.answer||"unanswered"});}
+    rows.sort((a,b)=>String(a.memberName).localeCompare(String(b.memberName),"es"));
+    if(!rows.length){target.innerHTML='<p class="challenge-note">Todavía no hay usuarios autorizados.</p>';return;}
+    target.innerHTML=rows.map(row=>`<article class="admin-user-card"><div><strong>${escHtml(row.memberName)}</strong><small>${row.answer==="unanswered"?"Sin respuesta":escHtml(pickupAnswerLabel(row.answer))}</small></div><span class="admin-user-email">${escHtml(row.uid)}</span></article>`).join("");
+  }catch(error){console.error(error);target.innerHTML='<p class="challenge-note error">No se han podido consultar las respuestas. Revisa las reglas de Firestore.</p>';}
+}
+
 /* =========================
    NAVEGACIÓN DE ADMINISTRACIÓN
    ========================= */

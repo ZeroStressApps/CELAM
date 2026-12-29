@@ -350,6 +350,8 @@ async function finalizeAuthorizedSession(user, authorization){
   }
   const role = isAdmin ? "administrador" : "usuario";
   setCurrentUserContext(user,familyMember,role);
+  window.CELAM_AUTH_CURRENT_USER=user;
+  window.CELAM_CURRENT_MEMBER_NAME=memberName;
   if(authScreen) authScreen.hidden=true;
   if(userBar) userBar.hidden=false;
   setLocked(false);
@@ -358,6 +360,8 @@ async function finalizeAuthorizedSession(user, authorization){
   // no prevalezca una vista anterior restaurada por el navegador.
   if(typeof window.switchView === "function") window.switchView("calendar");
   if(window.CELAM_SET_REMINDER_USER) window.CELAM_SET_REMINDER_USER(user,memberName);
+  if(window.CELAM_CHECK_CALENDAR_PICKUP) window.CELAM_CHECK_CALENDAR_PICKUP(user);
+  if(window.CELAM_IS_ADMIN && window.CELAM_LOAD_CALENDAR_PICKUP_ADMIN) window.CELAM_LOAD_CALENDAR_PICKUP_ADMIN();
 }
 
 privacyConsentCheck?.addEventListener("change",()=>{
@@ -486,6 +490,8 @@ auth.onAuthStateChanged(async(user)=>{
     if(userBar) userBar.hidden=true;
     if(currentUserName) currentUserName.textContent="";
     setCurrentUserContext(null);
+    window.CELAM_AUTH_CURRENT_USER=null;
+    window.CELAM_CURRENT_MEMBER_NAME="";
     if(window.CELAM_SET_REMINDER_USER) window.CELAM_SET_REMINDER_USER(null,"");
     if(privacyConsentDialog?.open) privacyConsentDialog.close();
     if(accessDeniedDialog?.open) accessDeniedDialog.close();

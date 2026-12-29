@@ -1093,3 +1093,16 @@ body.celam-locked .topbar, body.celam-locked .user-bar, body.celam-locked .tabs,
 .event-pill.reminder{display:flex;align-items:flex-start;white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:none;max-width:100%;min-width:0}
 .event-pill.reminder .event-icon{flex:0 0 auto}
 .event-pill.reminder .event-name{display:block;min-width:0;flex:1 1 auto;white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:none;line-height:1.15}
+
+
+/* Aviso global de recogida del calendario 2027 */
+.calendar-pickup-dialog{width:min(92vw,460px);border:0;border-radius:22px;padding:24px;box-shadow:0 24px 80px #10201844;}
+.calendar-pickup-dialog::backdrop{background:#10201899;backdrop-filter:blur(3px);}
+.calendar-pickup-dialog .dialog-header h2{margin:5px 0 0;font-size:1.55rem;}
+.calendar-pickup-options{display:grid;gap:10px;margin-top:22px;}
+.calendar-pickup-options button{width:100%;min-height:48px;}
+.pickup-admin-form{display:grid;gap:14px;max-width:520px;}
+.pickup-admin-form label{display:grid;gap:7px;font-weight:600;}
+.pickup-admin-form input[type="datetime-local"]{width:100%;min-height:44px;padding:9px;border:1px solid var(--line,#d9e2dc);border-radius:10px;background:var(--surface,#fff);color:inherit;}
+.pickup-admin-form .pickup-toggle{display:flex;align-items:center;gap:9px;}
+.pickup-admin-actions{display:flex;flex-wrap:wrap;gap:9px;}
